@@ -64,18 +64,33 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
   }
 
   /**
-   * Compares objects field by field without creating a node for each field
-   * name, and delegates everything else to {@link BaseRuntime#compare}.
+   * Compares numbers that fit in a long, or are both doubles or floats,
+   * without boxing them, and objects field by field without creating a node
+   * for each field name. Everything else is delegated to
+   * {@link BaseRuntime#compare}, which gives the same results.
    */
   @Override
   public int compare(JsonNode value1, JsonNode value2) {
     value1 = resolve(value1);
     value2 = resolve(value2);
-    if (value1.isObject() && value2.isObject()) {
+    if (value1.isNumber() && value2.isNumber()) {
+      if (fitsInLong(value1) && fitsInLong(value2)) {
+        return Long.compare(value1.longValue(), value2.longValue());
+      } else if (isBinaryFloatingPoint(value1) && isBinaryFloatingPoint(value2)) {
+        return Double.compare(value1.doubleValue(), value2.doubleValue());
+      }
+    } else if (value1.isObject() && value2.isObject()) {
       return objectsEqual(value1, value2) ? 0 : -1;
-    } else {
-      return super.compare(value1, value2);
     }
+    return super.compare(value1, value2);
+  }
+
+  private static boolean fitsInLong(JsonNode number) {
+    return number.isIntegralNumber() && number.canConvertToLong();
+  }
+
+  private static boolean isBinaryFloatingPoint(JsonNode number) {
+    return number.isDouble() || number.isFloat();
   }
 
   private boolean objectsEqual(JsonNode object1, JsonNode object2) {
