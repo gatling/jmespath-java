@@ -1,7 +1,7 @@
 package io.gatling.jmespath;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import org.hamcrest.Matcher;
 import org.hamcrest.BaseMatcher;
@@ -20,8 +20,9 @@ import io.gatling.jmespath.RuntimeConfiguration;
 import io.gatling.jmespath.parser.ParseException;
 import io.gatling.jmespath.function.ArgumentTypeException;
 
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.empty;
@@ -151,7 +152,7 @@ public abstract class JmesPathRuntimeTest<T> {
     };
   }
 
-  @Before
+  @BeforeEach
   public void loadExamples() {
     contact = loadExample("/contact.json");
     cloudtrail = loadExample("/cloudtrail.json");
@@ -2539,9 +2540,9 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(properties, is(empty()));
   }
 
-  @Test(expected = Exception.class)
+  @Test
   public void parseStringThrowsImplementationSpecificExceptionWhenGivenBadJson() {
-    parse("{");
+    assertThrows(Exception.class, () -> parse("{"));
   }
 
   @Test

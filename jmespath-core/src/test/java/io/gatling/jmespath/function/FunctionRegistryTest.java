@@ -1,6 +1,6 @@
 package io.gatling.jmespath.function;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -10,7 +10,7 @@ import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.jcf.JcfRuntime;
 
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 

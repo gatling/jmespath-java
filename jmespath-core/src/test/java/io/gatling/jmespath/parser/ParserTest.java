@@ -3,7 +3,7 @@ package io.gatling.jmespath.parser;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
@@ -17,8 +17,8 @@ import io.gatling.jmespath.function.BaseFunction;
 import io.gatling.jmespath.function.ArgumentConstraints;
 import io.gatling.jmespath.function.FunctionArgument;
 
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.containsString;
 
@@ -119,7 +119,7 @@ public class ParserTest {
     assertThat(actual, is(expected));
   }
 
-  @Test()
+  @Test
   public void quotedIdentifierExpressionsAreUnescapedLikeJsonStrings() {
     Expression<Object> expected = Property("\\foo bar\n");
     Expression<Object> actual = compile("\"\\\\foo\\u0020bar\\n\"");

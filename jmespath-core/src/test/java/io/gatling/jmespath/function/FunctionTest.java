@@ -1,6 +1,6 @@
 package io.gatling.jmespath.function;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -15,8 +15,8 @@ import io.gatling.jmespath.node.ExpressionReferenceNode;
 import io.gatling.jmespath.node.PropertyNode;
 import io.gatling.jmespath.jcf.JcfRuntime;
 
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.containsString;
 

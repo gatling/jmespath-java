@@ -5,14 +5,14 @@ import java.util.Map;
 import java.util.Arrays;
 import java.util.Collections;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.gatling.jmespath.Expression;
 import io.gatling.jmespath.JmesPathRuntimeTest;
 import io.gatling.jmespath.RuntimeConfiguration;
 import io.gatling.jmespath.Adapter;
 
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
 public class JcfTest extends JmesPathRuntimeTest<Object> {

@@ -19,7 +19,7 @@ mvn test -pl jmespath-core -Dtest='JcfTest#methodName'
 mvn verify -PRelease -Dgpg.skip -Dgit.tag=v1.2.3   # dry run of a release build (sources, javadoc), without signing
 ```
 
-Tests are JUnit 4 + Hamcrest 1.3. There is no linter or formatter; the compiler runs with `-Xlint:deprecation -Xlint:unchecked`.
+Tests are JUnit 6 (Jupiter) + Hamcrest 3, compiled for Java 17 (`maven.compiler.testRelease`, required by JUnit 6) while the library targets Java 11. There is no linter or formatter; the compiler runs with `-Xlint:deprecation -Xlint:unchecked`.
 
 ## Versioning, release and CI
 
@@ -44,6 +44,6 @@ Tests are JUnit 4 + Hamcrest 1.3. There is no linter or formatter; the compiler 
 `jmespath-core` publishes a test-jar consumed by the Jackson module. Two abstract suites define runtime correctness:
 
 - `JmesPathRuntimeTest<T>` — large hand-written suite; subclasses implement `createRuntime(RuntimeConfiguration)` (e.g. `JacksonTest`).
-- `JmesPathComplianceTest<T>` — runs every case from the official `jmespath.test/tests/*.json` via the custom `ComplianceRunner`; subclasses implement `runtime()` (e.g. `JacksonComplianceTest`).
+- `JmesPathComplianceTest<T>` — runs every case from the official `jmespath.test/tests/*.json` as dynamic tests (`@TestFactory compliance()`, one container per feature file); subclasses implement `runtime()` (e.g. `JacksonComplianceTest`).
 
 A new adapter needs one subclass of each. Changes to core behavior should be verified against both JCF and Jackson (`mvn test` from root), since runtimes differ in number, ordering and null handling.

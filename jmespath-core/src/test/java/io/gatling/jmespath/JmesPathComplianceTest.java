@@ -1,6 +1,8 @@
 package io.gatling.jmespath;
 
 import java.util.Collection;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import java.util.List;
 import java.util.LinkedList;
 import java.util.Enumeration;
@@ -15,20 +17,34 @@ import java.net.URISyntaxException;
 import java.util.jar.JarFile;
 import java.util.jar.JarEntry;
 
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.DynamicContainer;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
 import org.hamcrest.Matcher;
 
 import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.fail;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.allOf;
 
-@RunWith(ComplianceRunner.class)
 public abstract class JmesPathComplianceTest<T> {
   private static final String TESTS_PATH = "jmespath.test/tests/";
 
   protected abstract Adapter<T> runtime();
+
+  /**
+   * Runs the official JMESPath compliance suite, with one container per
+   * feature file (functions, slice, etc.) and one test per case.
+   */
+  @TestFactory
+  public Stream<DynamicContainer> compliance() {
+    return StreamSupport.stream(getFeatureNames().spliterator(), false)
+      .sorted()
+      .map(featureName -> DynamicContainer.dynamicContainer(featureName,
+        getTests(featureName).stream().map(test -> DynamicTest.dynamicTest(test.name(), test::run))
+      ));
+  }
 
   public static class ComplianceTest<U> {
     private final Adapter<U> runtime;

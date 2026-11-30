@@ -1,6 +1,6 @@
 package io.gatling.jmespath.jackson;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -15,7 +15,7 @@ import io.gatling.jmespath.RuntimeConfiguration;
 import io.gatling.jmespath.Adapter;
 
 import static org.hamcrest.Matchers.is;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 
 public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
   @Override
