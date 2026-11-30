@@ -3,7 +3,9 @@ package io.burt.jmespath;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import io.burt.jmespath.parser.ExpressionParser;
 import io.burt.jmespath.function.FunctionRegistry;
@@ -160,7 +162,8 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
     if (keys1.size() != keys2.size()) {
       return false;
     }
-    if (!keys1.containsAll(keys2)) {
+    Set<T> keySet2 = (keys2 instanceof Set) ? (Set<T>) keys2 : new HashSet<>(keys2);
+    if (!keySet2.containsAll(keys1)) {
       return false;
     }
     for (T key : keys1) {

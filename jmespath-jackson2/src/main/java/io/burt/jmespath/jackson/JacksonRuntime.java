@@ -62,6 +62,34 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
     }
   }
 
+  /**
+   * Compares objects field by field without creating a node for each field
+   * name, and delegates everything else to {@link BaseRuntime#compare}.
+   */
+  @Override
+  public int compare(JsonNode value1, JsonNode value2) {
+    if (value1.isObject() && value2.isObject()) {
+      return objectsEqual(value1, value2) ? 0 : -1;
+    } else {
+      return super.compare(value1, value2);
+    }
+  }
+
+  private boolean objectsEqual(JsonNode object1, JsonNode object2) {
+    if (object1.size() != object2.size()) {
+      return false;
+    }
+    Iterator<Map.Entry<String, JsonNode>> fields = object1.fields();
+    while (fields.hasNext()) {
+      Map.Entry<String, JsonNode> field = fields.next();
+      JsonNode otherValue = object2.get(field.getKey());
+      if (otherValue == null || compare(field.getValue(), otherValue) != 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   @Override
   public List<JsonNode> toList(JsonNode value) {
     if (value.isArray()) {

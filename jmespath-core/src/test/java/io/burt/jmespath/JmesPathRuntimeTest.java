@@ -2638,4 +2638,16 @@ public abstract class JmesPathRuntimeTest<T> {
       assertThat(String.format("to_number('%s')", str), result, is(jsonNull()));
     }
   }
+
+  @Test
+  public void compareReturnsNonZeroWhenObjectsHaveDifferentKeys() {
+    int result = runtime().compare(parse("{\"a\":null}"), parse("{\"b\":null}"));
+    assertThat(result, is(not(0)));
+  }
+
+  @Test
+  public void compareReturnsZeroWhenObjectsHaveTheSameEntriesInADifferentOrder() {
+    int result = runtime().compare(parse("{\"a\":1,\"b\":{\"c\":[1,2]}}"), parse("{\"b\":{\"c\":[1,2]},\"a\":1}"));
+    assertThat(result, is(0));
+  }
 }
