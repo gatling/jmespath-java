@@ -2,8 +2,8 @@ package io.burt.jmespath.function;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
-import java.util.regex.Matcher;
 
 import io.burt.jmespath.Adapter;
 
@@ -28,7 +28,15 @@ public abstract class BaseFunction implements Function {
   private final ArgumentConstraint argumentConstraints;
   private final String name;
 
-  private static final Pattern CAMEL_CASE_COMPONENT_RE = Pattern.compile("[A-Z][^A-Z]+");
+  private static final String FUNCTION_SUFFIX = "Function";
+
+  /**
+   * Splits camel case words, keeping acronyms and digits with their word:
+   * <code>SortBy</code> becomes <code>Sort, By</code>, <code>ToUTF8</code>
+   * becomes <code>To, UTF8</code> and <code>HTMLEscape</code> becomes
+   * <code>HTML, Escape</code>.
+   */
+  private static final Pattern WORD_BOUNDARY_RE = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])");
 
   /**
    * Constructor used by subclasses whose name ends with "Function" and that
@@ -74,24 +82,20 @@ public abstract class BaseFunction implements Function {
     } else {
       n = n.substring(n.lastIndexOf('.') + 1);
     }
-    if (!n.endsWith("Function")) {
+    if (!n.endsWith(FUNCTION_SUFFIX) || n.length() == FUNCTION_SUFFIX.length()) {
       throw new FunctionConfigurationException(String.format("The function defined by %s must either pass a name to the Function constructor or the class name must end with \"Function\"", getClass().getName()));
     }
-    Matcher m = CAMEL_CASE_COMPONENT_RE.matcher(n);
-    int offset = 0;
+    String camelCaseName = n.substring(0, n.length() - FUNCTION_SUFFIX.length());
     StringBuilder snakeCaseName = new StringBuilder();
-    while (m.find(offset)) {
-      String piece = n.substring(m.start(), m.end()).toLowerCase();
-      if (piece.equals("function")) {
-        break;
+    for (String word : WORD_BOUNDARY_RE.split(camelCaseName)) {
+      if (snakeCaseName.length() > 0) {
+        snakeCaseName.append('_');
       }
-      snakeCaseName.append(piece);
-      snakeCaseName.append('_');
-      offset = m.end();
+      snakeCaseName.append(word.toLowerCase(Locale.ROOT));
     }
-    snakeCaseName.deleteCharAt(snakeCaseName.length() - 1);
     return snakeCaseName.toString();
   }
+
 
   @Override
   public String name() {

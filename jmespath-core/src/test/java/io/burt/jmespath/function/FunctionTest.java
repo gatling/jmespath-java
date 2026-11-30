@@ -5,6 +5,7 @@ import org.junit.Test;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Locale;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.JmesPathType;
@@ -64,6 +65,57 @@ public class FunctionTest {
     @Override
     protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) {
       return runtime.createNull();
+    }
+  }
+
+  private static class ToUTF8Function extends NameFromClassNameFunction {}
+
+  private static class Base64Function extends NameFromClassNameFunction {}
+
+  private static class HTMLEscapeFunction extends NameFromClassNameFunction {}
+
+  private static class AFunction extends NameFromClassNameFunction {}
+
+  private static class IsEmptyFunction extends NameFromClassNameFunction {}
+
+  private static class EmptyName {
+    // nested so that the name doesn't shadow the Function interface in the test
+    private static class Function extends BaseFunction {
+      public Function() {
+        super(ArgumentConstraints.anyValue());
+      }
+
+      @Override
+      protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) { return null; }
+    }
+  }
+
+  @Test
+  public void nameFromClassNameKeepsAcronymsAndDigitsInTheirWord() {
+    assertThat(new ToUTF8Function().name(), is("to_utf8"));
+    assertThat(new Base64Function().name(), is("base64"));
+    assertThat(new HTMLEscapeFunction().name(), is("html_escape"));
+    assertThat(new AFunction().name(), is("a"));
+  }
+
+  @Test
+  public void nameFromClassNameDoesNotDependOnTheDefaultLocale() {
+    Locale defaultLocale = Locale.getDefault();
+    try {
+      Locale.setDefault(new Locale("tr", "TR"));
+      assertThat(new IsEmptyFunction().name(), is("is_empty"));
+    } finally {
+      Locale.setDefault(defaultLocale);
+    }
+  }
+
+  @Test
+  public void nameCannotBeEmpty() {
+    try {
+      new EmptyName.Function();
+      fail("No exception thrown");
+    } catch (FunctionConfigurationException fce) {
+      assertThat(fce.getMessage(), containsString("must end with \"Function\""));
     }
   }
 
