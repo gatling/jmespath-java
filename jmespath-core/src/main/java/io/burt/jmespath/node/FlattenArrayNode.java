@@ -1,7 +1,7 @@
 package io.burt.jmespath.node;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.LinkedList;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.JmesPathType;
@@ -15,7 +15,7 @@ public class FlattenArrayNode<T> extends Node<T> {
   public T search(T input) {
     if (runtime.typeOf(input) == JmesPathType.ARRAY) {
       List<T> elements = runtime.toList(input);
-      List<T> flattened = new LinkedList<>();
+      List<T> flattened = new ArrayList<>(elements.size());
       for (T element : elements) {
         if (runtime.typeOf(element) == JmesPathType.ARRAY) {
           flattened.addAll(runtime.toList(element));

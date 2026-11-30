@@ -1,7 +1,7 @@
 package io.burt.jmespath.node;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.LinkedList;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.Expression;
@@ -18,8 +18,9 @@ public class SelectionNode<T> extends Node<T> {
   @Override
   public T search(T input) {
     if (runtime.typeOf(input) == JmesPathType.ARRAY) {
-      List<T> selectedElements = new LinkedList<>();
-      for (T element : runtime.toList(input)) {
+      List<T> elements = runtime.toList(input);
+      List<T> selectedElements = new ArrayList<>(elements.size());
+      for (T element : elements) {
         T testResult = test.search(element);
         if (runtime.isTruthy(testResult)) {
           selectedElements.add(element);
