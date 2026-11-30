@@ -16,7 +16,7 @@ You can install the library using Maven:
 </dependency>
 ```
 
-Replace `${jmespath.adapter}` with the adapter you need for your project, for example `jmespath-jackson`. You can also use `jmespath-core` if you are going to implement your own adapter in your project.
+Replace `${jmespath.adapter}` with the adapter you need for your project, for example `jmespath-jackson2`. You can also use `jmespath-core` if you are going to implement your own adapter in your project.
 
 Replace `${jmespath.version}` with the latest version from the [releases page](https://github.com/burtcorp/jmespath-java/releases).
 
@@ -24,7 +24,7 @@ Replace `${jmespath.version}` with the latest version from the [releases page](h
 
 `jmespath-core` has an ANTLR based parser, but the ANTLR runtime artifact has been shaded into the `io.burt.jmespath` package to avoid conflicts with other artifacts that may depend on ANTLR. This means that `jmespath-core` has no external dependencies.
 
-The adapters each depend on their supporting libraries, for example Jackson Databind for `jmespath-jackson`.
+The adapters each depend on their supporting libraries, for example Jackson Databind for `jmespath-jackson2`.
 
 ## Basic usage
 
@@ -55,7 +55,7 @@ JsonNode result = expression.search(input);
 
 ## Description
 
-`jmespath-java` comes in multiple parts: `jmespath-core`, and the adapters for different JSON libraries, like `jmespath-jackson`. `jmespath-core` contains the expression parser, core runtime, default functions and a simple runtime adapter that can search structures made up from numbers, strings, booleans, `List` and `Map` available as `io.burt.jmespath.jcf.JcfRuntime` (for "Java Collections Framework"). The latter contains runtime adapters for each specific JSON library, and is what you should be using most of the time. The JCF runtime is just for internal development and testing. It primarily exists to test that there's nothing runtime-specific in the implementation.
+`jmespath-java` comes in multiple parts: `jmespath-core`, and the adapters for different JSON libraries, like `jmespath-jackson2`. `jmespath-core` contains the expression parser, core runtime, default functions and a simple runtime adapter that can search structures made up from numbers, strings, booleans, `List` and `Map` available as `io.burt.jmespath.jcf.JcfRuntime` (for "Java Collections Framework"). The latter contains runtime adapters for each specific JSON library, and is what you should be using most of the time. The JCF runtime is just for internal development and testing. It primarily exists to test that there's nothing runtime-specific in the implementation.
 
 ## Configuration
 
