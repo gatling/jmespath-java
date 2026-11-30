@@ -198,7 +198,8 @@ public abstract class JmesPathComplianceTest<T> {
         T expectedResult = runtime().getProperty(caseDescription, runtime().createString("result"));
         String expectedError = valueAsStringOrNull(caseDescription, "error");
         String benchmark = valueAsStringOrNull(caseDescription, "benchmark");
-        if (runtime().typeOf(expectedResult) != JmesPathType.NULL || expectedError != null) {
+        // benchmark cases have neither a result nor an error, and a result may be null
+        if (hasProperty(caseDescription, "result") || expectedError != null) {
           tests.add(
               new ComplianceTest<T>(
                   runtime(),
@@ -214,6 +215,10 @@ public abstract class JmesPathComplianceTest<T> {
       }
     }
     return tests;
+  }
+
+  private boolean hasProperty(T object, String key) {
+    return runtime().getPropertyNames(object).contains(runtime().createString(key));
   }
 
   private String valueAsStringOrNull(T object, String key) {
