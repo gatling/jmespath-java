@@ -3,13 +3,13 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <artifactId>jmespath-core</artifactId>
-  <name>JMESPath Core</name>
+  <artifactId>gatling-jmespath-core</artifactId>
+  <name>Gatling JMESPath Core</name>
   <description>A JMESPath implementation for Java</description>
 
   <parent>
-    <groupId>io.burt</groupId>
-    <artifactId>jmespath</artifactId>
+    <groupId>io.gatling</groupId>
+    <artifactId>gatling-jmespath</artifactId>
     <version>0.6.1-SNAPSHOT</version>
   </parent>
 
@@ -65,7 +65,7 @@
           <relocations>
             <relocation>
               <pattern>org.antlr</pattern>
-              <shadedPattern>io.burt.jmespath.antlr</shadedPattern>
+              <shadedPattern>io.gatling.jmespath.antlr</shadedPattern>
             </relocation>
           </relocations>
         </configuration>

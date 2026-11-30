@@ -3,14 +3,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>io.burt</groupId>
-  <artifactId>jmespath</artifactId>
+  <groupId>io.gatling</groupId>
+  <artifactId>gatling-jmespath</artifactId>
   <version>0.6.1-SNAPSHOT</version>
   <packaging>pom</packaging>
 
-  <name>JMESPath</name>
-  <description>A JMESPath implementation for Java</description>
-  <url>https://github.com/burtcorp/jmespath-java</url>
+  <name>Gatling JMESPath</name>
+  <description>A JMESPath implementation for Java, forked from burtcorp/jmespath-java</description>
+  <url>https://github.com/gatling/jmespath-java</url>
 
   <properties>
     <junit.version>4.13.2</junit.version>
@@ -43,10 +43,10 @@
   <inceptionYear>2016</inceptionYear>
 
   <scm>
-    <connection>scm:git:ssh://git@github.com/burtcorp/jmespath-java.git</connection>
-    <developerConnection>scm:git:ssh://git@github.com/burtcorp/jmespath-java.git</developerConnection>
-    <url>https://github.com/burtcorp/jmespath-java.git</url>
-    <tag>jmespath-${project.version}</tag>
+    <connection>scm:git:ssh://git@github.com/gatling/jmespath-java.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/gatling/jmespath-java.git</developerConnection>
+    <url>https://github.com/gatling/jmespath-java.git</url>
+    <tag>gatling-jmespath-${project.version}</tag>
   </scm>
 
   <modules>

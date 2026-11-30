@@ -1,6 +1,6 @@
 # jmespath-java
 
-_If you're reading this on GitHub, please note that this is the readme for the development version and that some features described here might not yet have been released. You can find the readme for a specific version via the release tags ([here is an example](https://github.com/burtcorp/jmespath-java/releases/tag/jmespath-0.5.0))._
+_This is Gatling's fork of [burtcorp/jmespath-java](https://github.com/burtcorp/jmespath-java), created by Theo Hultberg Tolv, Gustav Munkby and the other contributors of the original project, whose work it builds on. It is published under the `io.gatling` group ID, with `gatling-` prefixed artifact IDs and `io.gatling.jmespath` packages, only so that it can't conflict on the classpath with the original library. Only the Jackson 2 adapter is maintained here._
 
 This is an implementation of [JMESPath](http://jmespath.org/) for Java. It supports [Jackson](https://github.com/FasterXML/jackson) and structures containing basic Java objects (`Map`, `List`, `String`, etc.). It can be extended to support any JSON-like structure through a simple adapter.
 
@@ -10,30 +10,30 @@ You can install the library using Maven:
 
 ```xml
 <dependency>
-  <groupId>io.burt</groupId>
+  <groupId>io.gatling</groupId>
   <artifactId>${jmespath.adapter}</artifactId>
   <version>${jmespath.version}</version>
 </dependency>
 ```
 
-Replace `${jmespath.adapter}` with the adapter you need for your project, for example `jmespath-jackson2`. You can also use `jmespath-core` if you are going to implement your own adapter in your project.
+Replace `${jmespath.adapter}` with the adapter you need for your project, for example `gatling-jmespath-jackson2`. You can also use `gatling-jmespath-core` if you are going to implement your own adapter in your project.
 
-Replace `${jmespath.version}` with the latest version from the [releases page](https://github.com/burtcorp/jmespath-java/releases).
+Replace `${jmespath.version}` with the latest version from the [releases page](https://github.com/gatling/jmespath-java/releases).
 
 ### Dependencies
 
-`jmespath-core` has an ANTLR based parser, but the ANTLR runtime artifact has been shaded into the `io.burt.jmespath` package to avoid conflicts with other artifacts that may depend on ANTLR. This means that `jmespath-core` has no external dependencies.
+`gatling-jmespath-core` has an ANTLR based parser, but the ANTLR runtime artifact has been shaded into the `io.gatling.jmespath` package to avoid conflicts with other artifacts that may depend on ANTLR. This means that `gatling-jmespath-core` has no external dependencies.
 
-The adapters each depend on their supporting libraries, for example Jackson Databind for `jmespath-jackson2`.
+The adapters each depend on their supporting libraries, for example Jackson Databind for `gatling-jmespath-jackson2`.
 
 ## Basic usage
 
 ```java
 import com.fasterxml.jackson.databind.JsonNode;
 
-import io.burt.jmespath.JmesPath;
-import io.burt.jmespath.Expression;
-import io.burt.jmespath.jackson.JacksonRuntime;
+import io.gatling.jmespath.JmesPath;
+import io.gatling.jmespath.Expression;
+import io.gatling.jmespath.jackson.JacksonRuntime;
 
 // …
 
@@ -55,7 +55,7 @@ JsonNode result = expression.search(input);
 
 ## Description
 
-`jmespath-java` comes in multiple parts: `jmespath-core`, and the adapters for different JSON libraries, like `jmespath-jackson2`. `jmespath-core` contains the expression parser, core runtime, default functions and a simple runtime adapter that can search structures made up from numbers, strings, booleans, `List` and `Map` available as `io.burt.jmespath.jcf.JcfRuntime` (for "Java Collections Framework"). The latter contains runtime adapters for each specific JSON library, and is what you should be using most of the time. The JCF runtime is just for internal development and testing. It primarily exists to test that there's nothing runtime-specific in the implementation.
+`jmespath-java` comes in multiple parts: `gatling-jmespath-core`, and the adapters for different JSON libraries, like `gatling-jmespath-jackson2`. `gatling-jmespath-core` contains the expression parser, core runtime, default functions and a simple runtime adapter that can search structures made up from numbers, strings, booleans, `List` and `Map` available as `io.gatling.jmespath.jcf.JcfRuntime` (for "Java Collections Framework"). The latter contains runtime adapters for each specific JSON library, and is what you should be using most of the time. The JCF runtime is just for internal development and testing. It primarily exists to test that there's nothing runtime-specific in the implementation.
 
 ## Configuration
 
@@ -64,8 +64,8 @@ The runtime can be configured, although there aren't many configuration options 
 To change the behaviour when a function receives an argument of the wrong type from throwing an exception to returning null you set the `silentTypeErrors` configuration to `true`, for example like this:
 
 ```java
-import io.burt.jmespath.RuntimeConfiguration;
-import io.burt.jmespath.jackson.JacksonRuntime;
+import io.gatling.jmespath.RuntimeConfiguration;
+import io.gatling.jmespath.jackson.JacksonRuntime;
 
 
 RuntimeConfiguration configuration = new RuntimeConfiguration.Builder()
@@ -82,19 +82,19 @@ Many functions don't allow `null` and most of the time you would deal with that 
 
 ### Adding custom functions
 
-In addition to the built in functions like `sort`, `to_string`, and `sum` you can add your own. All you need to do is to create a class that extends `io.burt.jmespath.function.BaseFunction` (actually implement `Function` from the same package, but then you'd need to do much more work yourself) and then register it with your runtime.
+In addition to the built in functions like `sort`, `to_string`, and `sum` you can add your own. All you need to do is to create a class that extends `io.gatling.jmespath.function.BaseFunction` (actually implement `Function` from the same package, but then you'd need to do much more work yourself) and then register it with your runtime.
 
 Here's how you add a `sin` function:
 
 ```java
 import java.util.List;
 
-import io.burt.jmespath.Adapter;
-import io.burt.jmespath.JmesPathType;
-import io.burt.jmespath.RuntimeConfiguration;
-import io.burt.jmespath.function.BaseFunction;
-import io.burt.jmespath.function.FunctionArgument;
-import io.burt.jmespath.function.ArgumentConstraints;
+import io.gatling.jmespath.Adapter;
+import io.gatling.jmespath.JmesPathType;
+import io.gatling.jmespath.RuntimeConfiguration;
+import io.gatling.jmespath.function.BaseFunction;
+import io.gatling.jmespath.function.FunctionArgument;
+import io.gatling.jmespath.function.ArgumentConstraints;
 
 // Functions must implement Function, for example by extending BaseFunction
 public class SinFunction extends BaseFunction {
@@ -114,7 +114,7 @@ public class SinFunction extends BaseFunction {
     double n = runtime.toNumber(value).doubleValue();
     // This is the actual function, the rest is wrapping, that's the price of
     // being generic and supporting multiple implementations.
-    // There are abstract classes in the io.burt.jmespath.function
+    // There are abstract classes in the io.gatling.jmespath.function
     // package that can be used to avoid having to write all of the wrapping
     // for some types of functions. This function could extend MathFunction,
     // for example.
@@ -128,9 +128,9 @@ public class SinFunction extends BaseFunction {
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import io.burt.jmespath.JmesPath;
-import io.burt.jmespath.function.FunctionRegistry;
-import io.burt.jmespath.jackson.JacksonRuntime;
+import io.gatling.jmespath.JmesPath;
+import io.gatling.jmespath.function.FunctionRegistry;
+import io.gatling.jmespath.jackson.JacksonRuntime;
 
 // There's a default registry that contains the built in JMESPath functions
 FunctionRegistry defaultFunctions = FunctionRegistry.defaultRegistry();
@@ -152,7 +152,7 @@ Your function class needs to tell the runtime about what arguments it accepts. T
 
 ### Creating a runtime adapter
 
-Creating a runtime adapter is a bit more work than adding a function, but not extremely so. What you need to do is to implement the `io.burt.jmespath.Adapter` interface. The easiest is to start by extending `io.burt.jmespath.BaseRuntime`, that way you don't need to implement some of the things that are common to most runtimes, like comparing values.
+Creating a runtime adapter is a bit more work than adding a function, but not extremely so. What you need to do is to implement the `io.gatling.jmespath.Adapter` interface. The easiest is to start by extending `io.gatling.jmespath.BaseRuntime`, that way you don't need to implement some of the things that are common to most runtimes, like comparing values.
 
 Most of the work a runtime does is converting back and forth between Java types. The core runtime can't know about all of the types of structures you want to search, but it knows that they will be JSON-like, so it uses the runtime adapters to help translate. The Jackson runtime adapter, for example, translates the world of `JsonNode`s into Java types like `List` and `String` when asked by the core runtime.
 
