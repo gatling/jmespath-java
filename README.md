@@ -1,5 +1,8 @@
 # jmespath-java
 
+[![Workflow Status (main)](https://img.shields.io/github/actions/workflow/status/gatling/jmespath-java/ci.yml?branch=main&logo=github&style=for-the-badge)](https://github.com/gatling/jmespath-java/actions?query=branch%3Amain)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue?style=for-the-badge)](LICENSE.txt)
+
 _This is Gatling's fork of [burtcorp/jmespath-java](https://github.com/burtcorp/jmespath-java), created by Theo Hultberg Tolv, Gustav Munkby and the other contributors of the original project, whose work it builds on. It is published under the `io.gatling` group ID, with `gatling-` prefixed artifact IDs and `io.gatling.jmespath` packages, only so that it can't conflict on the classpath with the original library. Only the Jackson 2 adapter is maintained here._
 
 This is an implementation of [JMESPath](http://jmespath.org/) for Java. It supports [Jackson](https://github.com/FasterXML/jackson) and structures containing basic Java objects (`Map`, `List`, `String`, etc.). It can be extended to support any JSON-like structure through a simple adapter.
@@ -162,14 +165,18 @@ A good starting point for writing a new runtime adapter is reading the code of t
 
 ## How to build and run the tests
 
-The best place to see how to build and run the tests is to look at the `.travis.yml` file, but if you just want to get going run:
-
 ```
 $ git submodule update --init --recursive
-$ mvn test
+$ mvn clean verify
 ```
 
-And all dependencies should be installed, the code compiled and the tests run.
+The submodule contains the official JMESPath compliance test suite. The build also initializes it on its own.
+
+## How to release
+
+The version is computed from git by the [maven-git-versioning-extension](https://github.com/qoomon/maven-git-versioning-extension): `<branch>-SNAPSHOT` on a branch, `X.Y.Z` on a `vX.Y.Z` tag. Never edit the `0.0.0` version in the POMs.
+
+To release, push a `vX.Y.Z` tag: the `Release` workflow builds the artifacts with sources and javadoc, signs them and deploys them.
 
 # Copyright
 
