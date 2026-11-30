@@ -1,11 +1,13 @@
 package io.burt.jmespath.jcf;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.Test;
 
+import io.burt.jmespath.Expression;
 import io.burt.jmespath.JmesPathRuntimeTest;
 import io.burt.jmespath.RuntimeConfiguration;
 import io.burt.jmespath.Adapter;
@@ -21,5 +23,15 @@ public class JcfTest extends JmesPathRuntimeTest<Object> {
   public void toListReturnsAListWhenGivenAnotherTypeOfCollection() {
     List<Object> list = runtime().toList(Collections.singleton(parse("1")));
     assertThat(list, is(Collections.singletonList(parse("1"))));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  public void mutatingTheResultOfALiteralDoesNotChangeTheExpression() {
+    Expression<Object> expression = runtime().compile("`{\"a\":[1]}`");
+    Map<Object, Object> first = (Map<Object, Object>) expression.search(parse("{}"));
+    first.put("b", 2L);
+    ((List<Object>) first.get("a")).add(3L);
+    assertThat(expression.search(parse("{}")), is(parse("{\"a\":[1]}")));
   }
 }

@@ -3,7 +3,10 @@ package io.burt.jmespath.jackson;
 import org.junit.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import io.burt.jmespath.Expression;
 import io.burt.jmespath.JmesPathRuntimeTest;
 import io.burt.jmespath.RuntimeConfiguration;
 import io.burt.jmespath.Adapter;
@@ -21,5 +24,14 @@ public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
     assertThat(search("a == b", input), is(jsonBoolean(false)));
     assertThat(search("a > b", input), is(jsonBoolean(true)));
     assertThat(search("b > c", input), is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void mutatingTheResultOfALiteralDoesNotChangeTheExpression() {
+    Expression<JsonNode> expression = runtime().compile("`{\"a\":[1]}`");
+    ObjectNode first = (ObjectNode) expression.search(parse("{}"));
+    first.put("b", 2);
+    ((ArrayNode) first.get("a")).add(3);
+    assertThat(expression.search(parse("{}")), is(parse("{\"a\":[1]}")));
   }
 }
