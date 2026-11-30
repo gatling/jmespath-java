@@ -2705,4 +2705,11 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(search("contains('null', `null`)", parse("{}")), is(jsonBoolean(false)));
     assertThat(search("contains('true', `true`)", parse("{}")), is(jsonBoolean(false)));
   }
+
+  @Test
+  public void sliceHandlesLargeStepsWithoutOverflowing() {
+    T input = parse("[1, 2, 3, 4, 5, 6, 7]");
+    assertThat(search("[0:5:2147483647]", input), is(parse("[1]")));
+    assertThat(search("[5::-2147483648]", input), is(parse("[6]")));
+  }
 }

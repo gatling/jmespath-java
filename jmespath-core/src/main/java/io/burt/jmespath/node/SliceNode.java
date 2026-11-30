@@ -36,7 +36,8 @@ public class SliceNode<T> extends Node<T> {
     List<T> elements = runtime.toList(input);
     int begin = (start < 0) ? Math.max(elements.size() + start, 0) : Math.min(start, elements.size() + limit);
     int end = (stop < 0) ? Math.max(elements.size() + stop, limit) : Math.min(stop, elements.size());
-    int steps = Math.max(0, (end - begin + rounding) / step);
+    // computed with longs because end - begin + rounding overflows an int for large steps
+    int steps = (int) Math.max(0L, ((long) end - begin + rounding) / step);
     List<T> output = new ArrayList<>(steps);
     for (int i = 0, offset = begin; i < steps; i++, offset += step) {
       output.add(elements.get(offset));
