@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.POJONode;
 
 import io.burt.jmespath.BaseRuntime;
 import io.burt.jmespath.JmesPathType;
@@ -68,6 +69,8 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
    */
   @Override
   public int compare(JsonNode value1, JsonNode value2) {
+    value1 = resolve(value1);
+    value2 = resolve(value2);
     if (value1.isObject() && value2.isObject()) {
       return objectsEqual(value1, value2) ? 0 : -1;
     } else {
@@ -92,6 +95,7 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
 
   @Override
   public List<JsonNode> toList(JsonNode value) {
+    value = resolve(value);
     if (value.isArray()) {
       return new ArrayNodeListWrapper((ArrayNode) value);
     } else if (value.isObject()) {
@@ -107,8 +111,9 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
 
   @Override
   public String toString(JsonNode str) {
-    if (str.isTextual()) {
-      return str.textValue();
+    str = resolve(str);
+    if (str.isTextual() || str.isBinary()) {
+      return str.asText();
     } else {
       return str.toString();
     }
@@ -116,25 +121,25 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
 
   @Override
   public Number toNumber(JsonNode n) {
-    return n.numberValue();
+    return resolve(n).numberValue();
   }
 
   @Override
   public boolean isTruthy(JsonNode value) {
+    value = resolve(value);
     switch (value.getNodeType()) {
       case ARRAY:
-      case BINARY:
       case OBJECT:
         return !value.isEmpty();
+      case BINARY:
       case STRING:
-        return !value.textValue().isEmpty();
+        return !value.asText().isEmpty();
       case BOOLEAN:
         return value.booleanValue();
       case MISSING:
       case NULL:
         return false;
       case NUMBER:
-      case POJO:
         return true;
       default:
         throw new IllegalStateException(String.format("Unknown node type encountered: %s", value.getNodeType()));
@@ -143,10 +148,9 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
 
   @Override
   public JmesPathType typeOf(JsonNode value) {
-    switch (value.getNodeType()) {
+    switch (resolve(value).getNodeType()) {
       case ARRAY:
         return JmesPathType.ARRAY;
-      case POJO:
       case OBJECT:
         return JmesPathType.OBJECT;
       case BINARY:
@@ -166,11 +170,12 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
 
   @Override
   public JsonNode getProperty(JsonNode value, JsonNode name) {
-    return nodeOrNullNode(value.get(name.textValue()));
+    return nodeOrNullNode(resolve(value).get(name.textValue()));
   }
 
   @Override
   public Collection<JsonNode> getPropertyNames(JsonNode value) {
+    value = resolve(value);
     if (value.isObject()) {
       List<JsonNode> names = new ArrayList<>(value.size());
       Iterator<String> fieldNames = value.fieldNames();
@@ -222,6 +227,19 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
   @Override
   public JsonNode createNumber(long n) {
     return JsonNodeFactory.instance.numberNode(n);
+  }
+
+  /**
+   * Converts a {@link POJONode} to the JSON tree of the object it wraps, so
+   * that its type, properties and elements are those it would have once
+   * serialized. Other nodes are returned as is.
+   */
+  private JsonNode resolve(JsonNode value) {
+    if (value.isPojo()) {
+      return nodeOrNullNode(jsonParser.valueToTree(((POJONode) value).getPojo()));
+    } else {
+      return value;
+    }
   }
 
   private JsonNode nodeOrNullNode(JsonNode node) {

@@ -4,9 +4,12 @@ import org.junit.Test;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.BinaryNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.databind.node.POJONode;
 
 import io.burt.jmespath.Expression;
+import io.burt.jmespath.JmesPathType;
 import io.burt.jmespath.JmesPathRuntimeTest;
 import io.burt.jmespath.RuntimeConfiguration;
 import io.burt.jmespath.Adapter;
@@ -33,5 +36,38 @@ public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
     first.put("b", 2);
     ((ArrayNode) first.get("a")).add(3);
     assertThat(expression.search(parse("{}")), is(parse("{\"a\":[1]}")));
+  }
+
+  @Test
+  public void binaryNodesAreBase64Strings() {
+    JsonNode input = runtime().createObject(java.util.Collections.<JsonNode, JsonNode>singletonMap(runtime().createString("b"), BinaryNode.valueOf(new byte[] {1, 2, 3})));
+    assertThat(search("type(b)", input), is(jsonString("string")));
+    assertThat(search("b && 'truthy'", input), is(jsonString("truthy")));
+    assertThat(search("length(b)", input), is(jsonNumber(4)));
+    assertThat(search("b == 'AQID'", input), is(jsonBoolean(true)));
+    assertThat(search("to_string(b) == 'AQID'", input), is(jsonBoolean(true)));
+    assertThat(runtime().isTruthy(BinaryNode.valueOf(new byte[0])), is(false));
+  }
+
+  @Test
+  public void pojoNodesAreReadAsTheirJsonTree() {
+    java.util.Map<String, Object> pojo = new java.util.LinkedHashMap<>();
+    pojo.put("name", "Alice");
+    pojo.put("tags", java.util.Arrays.asList("a", "b"));
+    JsonNode input = runtime().createObject(java.util.Collections.<JsonNode, JsonNode>singletonMap(runtime().createString("p"), new POJONode(pojo)));
+    assertThat(search("type(p)", input), is(jsonString("object")));
+    assertThat(search("length(p)", input), is(jsonNumber(2)));
+    assertThat(search("p.name", input), is(jsonString("Alice")));
+    assertThat(search("p.tags[1]", input), is(jsonString("b")));
+    assertThat(search("keys(p)", input), is(jsonArrayOfStrings("name", "tags")));
+    assertThat(search("p == `{\"name\":\"Alice\",\"tags\":[\"a\",\"b\"]}`", input), is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void pojoNodesWrappingScalarsHaveTheTypeOfTheScalar() {
+    assertThat(runtime().typeOf(new POJONode("text")), is(JmesPathType.STRING));
+    assertThat(runtime().typeOf(new POJONode(42)), is(JmesPathType.NUMBER));
+    assertThat(runtime().typeOf(new POJONode(null)), is(JmesPathType.NULL));
+    assertThat(runtime().isTruthy(new POJONode(java.util.Collections.emptyMap())), is(false));
   }
 }
