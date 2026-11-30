@@ -2656,4 +2656,46 @@ public abstract class JmesPathRuntimeTest<T> {
     T result = search("length(@)", parse("\"\\uD83D\\uDE00a\""));
     assertThat(result, is(jsonNumber(2)));
   }
+
+  @Test
+  public void absOfAnIntegerIsAnInteger() {
+    assertThat(search("to_string(abs(`-3`))", parse("{}")), is(jsonString("3")));
+    assertThat(search("abs(`-1.5`)", parse("{}")), is(jsonNumber(1.5)));
+    assertThat(search("abs(`-9223372036854775808`)", parse("{}")), is(jsonNumber(9.223372036854775808E18)));
+  }
+
+  @Test
+  public void ceilAndFloorProduceIntegers() {
+    assertThat(search("to_string(ceil(`1.5`))", parse("{}")), is(jsonString("2")));
+    assertThat(search("to_string(floor(`-1.5`))", parse("{}")), is(jsonString("-2")));
+    assertThat(search("ceil(`1e300`)", parse("{}")), is(jsonNumber(1e300)));
+  }
+
+  @Test
+  public void ceilAndFloorKeepLargeIntegersExact() {
+    T input = parse("9007199254740993");
+    assertThat(search("ceil(@) == @", input), is(jsonBoolean(true)));
+    assertThat(search("floor(@) == @", input), is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void sumOfIntegersIsAnInteger() {
+    assertThat(search("to_string(sum(@))", parse("[1, 2]")), is(jsonString("3")));
+    assertThat(search("to_string(sum(@))", parse("[]")), is(jsonString("0")));
+  }
+
+  @Test
+  public void sumOfIntegersAndFloatsIsAFloat() {
+    assertThat(search("sum(@)", parse("[1, 2.5]")), is(jsonNumber(3.5)));
+  }
+
+  @Test
+  public void sumKeepsLargeIntegersExact() {
+    assertThat(search("sum(@) == @[0]", parse("[9007199254740993, 0]")), is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void sumFallsBackToFloatsWhenTheSumOverflowsALong() {
+    assertThat(search("sum(@)", parse("[9223372036854775807, 1]")), is(jsonNumber(9.223372036854775808E18)));
+  }
 }

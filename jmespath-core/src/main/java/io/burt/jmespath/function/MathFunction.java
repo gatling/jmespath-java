@@ -4,6 +4,7 @@ import java.util.List;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.JmesPathType;
+import io.burt.jmespath.util.NumberHelper;
 
 /**
  * Helper base class for functions that perform operations on a single numerical
@@ -17,8 +18,26 @@ public abstract class MathFunction extends BaseFunction {
   @Override
   protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) {
     T value = arguments.get(0).value();
-    double n = runtime.toNumber(value).doubleValue();
-    return runtime.createNumber(performMathOperation(n));
+    return performMathOperation(runtime, runtime.toNumber(value));
+  }
+
+  /**
+   * Performs the operation on the number and creates the result.
+   * <p>
+   * The default implementation calls {@link #performMathOperation(double)}
+   * and always produces a floating point number. Subclasses can override this
+   * method to produce integers, for example when the argument is an integer.
+   */
+  protected <T> T performMathOperation(Adapter<T> runtime, Number n) {
+    return runtime.createNumber(performMathOperation(n.doubleValue()));
+  }
+
+  /**
+   * Creates an integer from a double that has no fractional part, or a
+   * floating point number when the value doesn't fit in a long.
+   */
+  protected static <T> T createIntegralNumber(Adapter<T> runtime, double d) {
+    return NumberHelper.fitsInLong(d) ? runtime.createNumber((long) d) : runtime.createNumber(d);
   }
 
   /**

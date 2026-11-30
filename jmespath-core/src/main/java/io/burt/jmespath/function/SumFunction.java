@@ -4,18 +4,37 @@ import java.util.List;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.JmesPathType;
+import io.burt.jmespath.util.NumberHelper;
 
 public class SumFunction extends ArrayMathFunction {
   public SumFunction() {
     super(ArgumentConstraints.typeOf(JmesPathType.NUMBER));
   }
 
+  /**
+   * Sums integers exactly as long as all values are integers and the sum
+   * fits in a long, and falls back to a floating point sum otherwise.
+   */
   @Override
   protected <T> T performMathOperation(Adapter<T> runtime, List<T> values) {
-    double sum = 0;
-    for (T n : values) {
-      sum += runtime.toNumber(n).doubleValue();
+    boolean integral = true;
+    long longSum = 0;
+    double doubleSum = 0;
+    for (T value : values) {
+      Number n = runtime.toNumber(value);
+      doubleSum += n.doubleValue();
+      if (integral) {
+        if (NumberHelper.isIntegral(n)) {
+          try {
+            longSum = Math.addExact(longSum, n.longValue());
+          } catch (ArithmeticException ae) {
+            integral = false;
+          }
+        } else {
+          integral = false;
+        }
+      }
     }
-    return runtime.createNumber(sum);
+    return integral ? runtime.createNumber(longSum) : runtime.createNumber(doubleSum);
   }
 }

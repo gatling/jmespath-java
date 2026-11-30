@@ -6,13 +6,11 @@ import java.util.regex.Pattern;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.JmesPathType;
+import io.burt.jmespath.util.NumberHelper;
 
 public class ToNumberFunction extends BaseFunction {
   /** The JSON number grammar, as required by the JMESPath specification. */
   private static final Pattern JSON_NUMBER = Pattern.compile("-?(?:0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
-
-  /** 2^63: doubles with a smaller magnitude fit in a long. */
-  private static final double LONG_RANGE_LIMIT = 0x1p63;
 
   public ToNumberFunction() {
     super(ArgumentConstraints.anyValue());
@@ -47,7 +45,7 @@ public class ToNumberFunction extends BaseFunction {
     double d = Double.parseDouble(str);
     if (Double.isInfinite(d)) {
       return runtime.createNull();
-    } else if (d == Math.rint(d) && Math.abs(d) < LONG_RANGE_LIMIT) {
+    } else if (NumberHelper.fitsInLong(d)) {
       return runtime.createNumber((long) d);
     } else {
       return runtime.createNumber(d);

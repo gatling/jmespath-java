@@ -13,6 +13,7 @@ import io.burt.jmespath.function.Function;
 import io.burt.jmespath.function.ArgumentTypeException;
 import io.burt.jmespath.node.NodeFactory;
 import io.burt.jmespath.node.StandardNodeFactory;
+import io.burt.jmespath.util.NumberHelper;
 
 /**
  * This class can be extended instead of implementing {@link Adapter} directly,
@@ -100,7 +101,7 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
    * numbers as {@link BigDecimal}s.
    */
   private static int compareNumbers(Number n1, Number n2) {
-    if (isIntegral(n1) && isIntegral(n2)) {
+    if (NumberHelper.isIntegral(n1) && NumberHelper.isIntegral(n2)) {
       return Long.compare(n1.longValue(), n2.longValue());
     }
     if (isFloatingPoint(n1) && isFloatingPoint(n2)) {
@@ -112,10 +113,6 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
       return Double.compare(n1.doubleValue(), n2.doubleValue());
     }
     return b1.compareTo(b2);
-  }
-
-  private static boolean isIntegral(Number n) {
-    return n instanceof Long || n instanceof Integer || n instanceof Short || n instanceof Byte;
   }
 
   private static boolean isFloatingPoint(Number n) {
@@ -131,7 +128,7 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
       return (BigDecimal) n;
     } else if (n instanceof BigInteger) {
       return new BigDecimal((BigInteger) n);
-    } else if (isIntegral(n)) {
+    } else if (NumberHelper.isIntegral(n)) {
       return BigDecimal.valueOf(n.longValue());
     } else if (isFloatingPoint(n)) {
       double d = n.doubleValue();
