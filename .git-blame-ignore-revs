@@ -1,0 +1,4 @@
+# Formatting only, ignored by git blame (git config blame.ignoreRevsFile .git-blame-ignore-revs) and GitHub
+
+# Format sources with google-java-format
+8bb8046a9c385311d81ee58771558c9ea26cf3c3
