@@ -2589,4 +2589,10 @@ public abstract class JmesPathRuntimeTest<T> {
     T result = search("contains(@, `false`)", parse("[true]"));
     assertThat(result, is(jsonBoolean(false)));
   }
+
+  @Test
+  public void mapAcceptsArraysOfMixedTypes() {
+    T result = search("map(&type(@), @)", parse("[1, \"x\", null, true]"));
+    assertThat(result, is(jsonArrayOfStrings("number", "string", "null", "boolean")));
+  }
 }

@@ -410,6 +410,11 @@ public final class ArgumentConstraints {
 
     private <T> Iterator<ArgumentError> checkElements(Adapter<T> runtime, T value) {
       List<T> elements = runtime.toList(value);
+      if (subConstraint instanceof AnyValue) {
+        // array elements are always values, never expressions, and an array
+        // of any value may mix types
+        return emptyIterator();
+      }
       if (!elements.isEmpty()) {
         List<FunctionArgument<T>> wrappedElements = new ArrayList<>(elements.size());
         Set<JmesPathType> types = new LinkedHashSet<>();
