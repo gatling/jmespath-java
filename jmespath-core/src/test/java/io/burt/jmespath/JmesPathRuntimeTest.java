@@ -2559,4 +2559,16 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(result1, is(not(0)));
     assertThat(result2, is(not(0)));
   }
+
+  @Test
+  public void sliceOnObjectProducesNull() {
+    T result = search("a[0:1]", parse("{\"a\":{\"x\":1,\"y\":2}}"));
+    assertThat(result, is(jsonNull()));
+  }
+
+  @Test
+  public void sliceOnStringProducesNull() {
+    T result = search("a[0:1]", parse("{\"a\":\"abc\"}"));
+    assertThat(result, is(jsonNull()));
+  }
 }

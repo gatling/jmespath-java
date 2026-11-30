@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.burt.jmespath.Adapter;
+import io.burt.jmespath.JmesPathType;
 
 public class SliceNode<T> extends Node<T> {
   private final boolean absoluteStart;
@@ -29,6 +30,9 @@ public class SliceNode<T> extends Node<T> {
 
   @Override
   public T search(T input) {
+    if (runtime.typeOf(input) != JmesPathType.ARRAY) {
+      return runtime.createNull();
+    }
     List<T> elements = runtime.toList(input);
     int begin = (start < 0) ? Math.max(elements.size() + start, 0) : Math.min(start, elements.size() + limit);
     int end = (stop < 0) ? Math.max(elements.size() + stop, limit) : Math.min(stop, elements.size());
