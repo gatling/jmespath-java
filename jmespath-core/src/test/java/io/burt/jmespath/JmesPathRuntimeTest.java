@@ -2650,4 +2650,10 @@ public abstract class JmesPathRuntimeTest<T> {
     int result = runtime().compare(parse("{\"a\":1,\"b\":{\"c\":[1,2]}}"), parse("{\"b\":{\"c\":[1,2]},\"a\":1}"));
     assertThat(result, is(0));
   }
+
+  @Test
+  public void lengthCountsCodePointsInStrings() {
+    T result = search("length(@)", parse("\"\\uD83D\\uDE00a\""));
+    assertThat(result, is(jsonNumber(2)));
+  }
 }
