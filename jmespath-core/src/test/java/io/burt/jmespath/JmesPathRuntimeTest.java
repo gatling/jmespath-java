@@ -2571,4 +2571,22 @@ public abstract class JmesPathRuntimeTest<T> {
     T result = search("a[0:1]", parse("{\"a\":\"abc\"}"));
     assertThat(result, is(jsonNull()));
   }
+
+  @Test
+  public void containsFindsNumbersCreatedByFunctions() {
+    T result = search("contains(a, length(b))", parse("{\"a\":[1,2],\"b\":[0]}"));
+    assertThat(result, is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void containsTreatsIntegersAndFloatsWithTheSameValueAsEqual() {
+    T result = search("contains(@, `1.0`)", parse("[1, 2]"));
+    assertThat(result, is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void containsDoesNotMatchOtherBooleans() {
+    T result = search("contains(@, `false`)", parse("[true]"));
+    assertThat(result, is(jsonBoolean(false)));
+  }
 }

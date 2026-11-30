@@ -19,7 +19,12 @@ public class ContainsFunction extends BaseFunction {
     T needle = arguments.get(1).value();
     JmesPathType haystackType = runtime.typeOf(haystack);
     if (haystackType == JmesPathType.ARRAY) {
-      return runtime.createBoolean(runtime.toList(haystack).contains(needle));
+      for (T element : runtime.toList(haystack)) {
+        if (runtime.compare(element, needle) == 0) {
+          return runtime.createBoolean(true);
+        }
+      }
+      return runtime.createBoolean(false);
     } else {
       return runtime.createBoolean(runtime.toString(haystack).contains(runtime.toString(needle)));
     }
