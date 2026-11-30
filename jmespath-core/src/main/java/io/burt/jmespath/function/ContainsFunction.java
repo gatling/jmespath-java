@@ -25,8 +25,10 @@ public class ContainsFunction extends BaseFunction {
         }
       }
       return runtime.createBoolean(false);
-    } else {
+    } else if (runtime.typeOf(needle) == JmesPathType.STRING) {
       return runtime.createBoolean(runtime.toString(haystack).contains(runtime.toString(needle)));
+    } else {
+      return runtime.createBoolean(false);
     }
   }
 }

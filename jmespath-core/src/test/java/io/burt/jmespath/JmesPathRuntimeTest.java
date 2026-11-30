@@ -2698,4 +2698,11 @@ public abstract class JmesPathRuntimeTest<T> {
   public void sumFallsBackToFloatsWhenTheSumOverflowsALong() {
     assertThat(search("sum(@)", parse("[9223372036854775807, 1]")), is(jsonNumber(9.223372036854775808E18)));
   }
+
+  @Test
+  public void containsReturnsFalseWhenSearchingAStringForANonString() {
+    assertThat(search("contains('abc1', `1`)", parse("{}")), is(jsonBoolean(false)));
+    assertThat(search("contains('null', `null`)", parse("{}")), is(jsonBoolean(false)));
+    assertThat(search("contains('true', `true`)", parse("{}")), is(jsonBoolean(false)));
+  }
 }
