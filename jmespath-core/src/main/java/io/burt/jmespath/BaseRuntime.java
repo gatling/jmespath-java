@@ -1,7 +1,9 @@
 package io.burt.jmespath;
 
-import java.util.List;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Collection;
+import java.util.List;
 
 import io.burt.jmespath.parser.ExpressionParser;
 import io.burt.jmespath.function.FunctionRegistry;
@@ -73,9 +75,7 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
         case BOOLEAN:
           return isTruthy(value1) == isTruthy(value2) ? 0 : -1;
         case NUMBER:
-          double d1 = toNumber(value1).doubleValue();
-          double d2 = toNumber(value2).doubleValue();
-          return Double.compare(d1, d2);
+          return compareNumbers(toNumber(value1), toNumber(value2));
         case STRING:
           String s1 = toString(value1);
           String s2 = toString(value2);
@@ -89,6 +89,53 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
       }
     } else {
       return -1;
+    }
+  }
+
+  /**
+   * Compares two numbers without losing precision: integers are compared as
+   * longs, floating point numbers as doubles, and mixed or arbitrary precision
+   * numbers as {@link BigDecimal}s.
+   */
+  private static int compareNumbers(Number n1, Number n2) {
+    if (isIntegral(n1) && isIntegral(n2)) {
+      return Long.compare(n1.longValue(), n2.longValue());
+    }
+    if (isFloatingPoint(n1) && isFloatingPoint(n2)) {
+      return Double.compare(n1.doubleValue(), n2.doubleValue());
+    }
+    BigDecimal b1 = toBigDecimal(n1);
+    BigDecimal b2 = toBigDecimal(n2);
+    if (b1 == null || b2 == null) {
+      return Double.compare(n1.doubleValue(), n2.doubleValue());
+    }
+    return b1.compareTo(b2);
+  }
+
+  private static boolean isIntegral(Number n) {
+    return n instanceof Long || n instanceof Integer || n instanceof Short || n instanceof Byte;
+  }
+
+  private static boolean isFloatingPoint(Number n) {
+    return n instanceof Double || n instanceof Float;
+  }
+
+  /**
+   * Returns the exact value of the number, or null when it has none (NaN,
+   * infinities and unknown {@link Number} implementations).
+   */
+  private static BigDecimal toBigDecimal(Number n) {
+    if (n instanceof BigDecimal) {
+      return (BigDecimal) n;
+    } else if (n instanceof BigInteger) {
+      return new BigDecimal((BigInteger) n);
+    } else if (isIntegral(n)) {
+      return BigDecimal.valueOf(n.longValue());
+    } else if (isFloatingPoint(n)) {
+      double d = n.doubleValue();
+      return (Double.isNaN(d) || Double.isInfinite(d)) ? null : new BigDecimal(d);
+    } else {
+      return null;
     }
   }
 

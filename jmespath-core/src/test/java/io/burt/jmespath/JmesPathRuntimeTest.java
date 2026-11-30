@@ -2595,4 +2595,20 @@ public abstract class JmesPathRuntimeTest<T> {
     T result = search("map(&type(@), @)", parse("[1, \"x\", null, true]"));
     assertThat(result, is(jsonArrayOfStrings("number", "string", "null", "boolean")));
   }
+
+  @Test
+  public void compareLargeIntegersWithoutLosingPrecision() {
+    T input = parse("{\"a\":9007199254740993,\"b\":9007199254740992}");
+    assertThat(search("a == b", input), is(jsonBoolean(false)));
+    assertThat(search("a > b", input), is(jsonBoolean(true)));
+    assertThat(search("max(@.*)", input), is(search("a", input)));
+  }
+
+  @Test
+  public void compareIntegersAndFloatsByValue() {
+    T input = parse("{\"i\":1,\"f\":1.0,\"g\":1.5}");
+    assertThat(search("i == f", input), is(jsonBoolean(true)));
+    assertThat(search("i < g", input), is(jsonBoolean(true)));
+    assertThat(search("g > i", input), is(jsonBoolean(true)));
+  }
 }
