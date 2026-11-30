@@ -210,7 +210,7 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
 
   @Override
   public JsonNode createArray(Collection<JsonNode> elements) {
-    ArrayNode array = JsonNodeFactory.instance.arrayNode();
+    ArrayNode array = JsonNodeFactory.instance.arrayNode(elements.size());
     array.addAll(elements);
     return array;
   }
