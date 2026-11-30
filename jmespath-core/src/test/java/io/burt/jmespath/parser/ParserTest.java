@@ -289,6 +289,26 @@ public class ParserTest {
   }
 
   @Test
+  public void syntaxErrorPositionsAreOffsetsInTheWholeExpression() {
+    try {
+      compile("a\n  .b ||| c");
+      fail("Expected ParseException to be thrown");
+    } catch (ParseException pe) {
+      assertThat(pe.getMessage(), containsString("at position 9"));
+    }
+  }
+
+  @Test
+  public void lexerErrorPositionsAreOffsetsInTheWholeExpression() {
+    try {
+      compile("a\n  .b ^");
+      fail("Expected ParseException to be thrown");
+    } catch (ParseException pe) {
+      assertThat(pe.getMessage(), containsString("at position 7"));
+    }
+  }
+
+  @Test
   public void sliceWithZeroStepSize() {
     try {
       compile("[0:1:0]");

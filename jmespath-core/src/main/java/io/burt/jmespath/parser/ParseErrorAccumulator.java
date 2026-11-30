@@ -1,6 +1,8 @@
 package io.burt.jmespath.parser;
 
 import org.antlr.v4.runtime.BaseErrorListener;
+import org.antlr.v4.runtime.Lexer;
+import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.RecognitionException;
 
@@ -26,7 +28,21 @@ public class ParseErrorAccumulator extends BaseErrorListener implements Iterable
 
   @Override
   public void syntaxError(Recognizer<?,?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
-    errors.add(new ParseError(String.format("syntax error %s", msg), charPositionInLine));
+    errors.add(new ParseError(String.format("syntax error %s", msg), position(recognizer, offendingSymbol, charPositionInLine)));
+  }
+
+  /**
+   * ANTLR reports the column within the current line, but expressions may
+   * span several lines, so this returns the offset in the whole expression.
+   */
+  private static int position(Recognizer<?, ?> recognizer, Object offendingSymbol, int charPositionInLine) {
+    if (offendingSymbol instanceof Token) {
+      return ((Token) offendingSymbol).getStartIndex();
+    } else if (recognizer instanceof Lexer) {
+      return ((Lexer) recognizer)._tokenStartCharIndex;
+    } else {
+      return charPositionInLine;
+    }
   }
 
   public void parseError(String msg, int charPositionInLine) {
