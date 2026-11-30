@@ -80,9 +80,7 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
         case NUMBER:
           return compareNumbers(toNumber(value1), toNumber(value2));
         case STRING:
-          String s1 = toString(value1);
-          String s2 = toString(value2);
-          return s1.compareTo(s2);
+          return compareStrings(toString(value1), toString(value2));
         case ARRAY:
           return deepEqualsArray(value1, value2) ? 0 : -1;
         case OBJECT:
@@ -93,6 +91,32 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
     } else {
       return -1;
     }
+  }
+
+  /**
+   * Compares two strings by code point. {@link String#compareTo} compares
+   * UTF-16 units, which orders characters outside the Basic Multilingual Plane
+   * (encoded as surrogates, 0xD800-0xDFFF) before characters 0xE000-0xFFFF.
+   */
+  private static int compareStrings(String s1, String s2) {
+    int length = Math.min(s1.length(), s2.length());
+    for (int i = 0; i < length; i++) {
+      char c1 = s1.charAt(i);
+      char c2 = s2.charAt(i);
+      if (c1 != c2) {
+        if (c1 >= Character.MIN_SURROGATE && c2 >= Character.MIN_SURROGATE) {
+          return codePointOrder(c1) - codePointOrder(c2);
+        } else {
+          return c1 - c2;
+        }
+      }
+    }
+    return s1.length() - s2.length();
+  }
+
+  /** Moves surrogates above 0xE000-0xFFFF, keeping the order within each range. */
+  private static int codePointOrder(char c) {
+    return Character.isSurrogate(c) ? c + 0x2000 : c - 0x800;
   }
 
   /**

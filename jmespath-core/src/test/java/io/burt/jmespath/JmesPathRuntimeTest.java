@@ -2735,4 +2735,16 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(search("[0:5:2147483647]", input), is(parse("[1]")));
     assertThat(search("[5::-2147483648]", input), is(parse("[6]")));
   }
+
+  @Test
+  public void sortOrdersStringsByCodePoint() {
+    T result = search("sort(@)", parse("[\"\\uD83D\\uDE00\", \"\\uFF21\", \"a\"]"));
+    assertThat(result, is(parse("[\"a\", \"\\uFF21\", \"\\uD83D\\uDE00\"]")));
+  }
+
+  @Test
+  public void maxOrdersStringsByCodePoint() {
+    T result = search("max(@)", parse("[\"\\uD83D\\uDE00\", \"\\uFF21\"]"));
+    assertThat(result, is(parse("\"\\uD83D\\uDE00\"")));
+  }
 }
