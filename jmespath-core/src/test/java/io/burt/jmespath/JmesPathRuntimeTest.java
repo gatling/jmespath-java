@@ -2611,4 +2611,31 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(search("i < g", input), is(jsonBoolean(true)));
     assertThat(search("g > i", input), is(jsonBoolean(true)));
   }
+
+  @Test
+  public void toNumberParsesLargeExponentsWithoutOverflowing() {
+    T result = search("to_number('1e30')", parse("{}"));
+    assertThat(result, is(jsonNumber(1e30)));
+  }
+
+  @Test
+  public void toNumberParsesIntegersTooLargeForALong() {
+    T result = search("to_number('12345678901234567890')", parse("{}"));
+    assertThat(result, is(jsonNumber(1.2345678901234567e19)));
+  }
+
+  @Test
+  public void toNumberParsesNegativeFractions() {
+    T result = search("to_number('-0.5')", parse("{}"));
+    assertThat(result, is(jsonNumber(-0.5)));
+  }
+
+  @Test
+  public void toNumberReturnsNullForStringsThatAreNotJsonNumbers() {
+    String[] invalid = {"1d", "1f", "NaN", "Infinity", "-Infinity", " 2 ", "+1", "0x10", "01", "1.", ".5", "1e", "1e999", ""};
+    for (String str : invalid) {
+      T result = search(String.format("to_number('%s')", str), parse("{}"));
+      assertThat(String.format("to_number('%s')", str), result, is(jsonNull()));
+    }
+  }
 }
