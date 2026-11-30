@@ -19,14 +19,15 @@ mvn test -pl jmespath-core -Dtest='JcfTest#methodName'
 mvn verify -PRelease -Dgpg.skip -Dgit.tag=v1.2.3   # dry run of a release build (sources, javadoc), without signing
 ```
 
-Tests are JUnit 6 (Jupiter) + Hamcrest 3, compiled for Java 17 (`maven.compiler.testRelease`, required by JUnit 6) while the library targets Java 11. There is no linter or formatter; the compiler runs with `-Xlint:deprecation -Xlint:unchecked`.
+Tests are JUnit 6 (Jupiter) + Hamcrest 3, compiled for Java 17 (`maven.compiler.testRelease`, required by JUnit 6) while the library targets Java 11. Spotless (`mvn spotless:apply`) runs `apply` automatically in `process-resources` and `check` in `verify`: any build reformats sources with google-java-format and fixes license headers. The compiler runs with `-Xlint:deprecation -Xlint:unchecked`.
 
 ## Versioning, release and CI
 
 - Versioning is driven by the `maven-git-versioning-extension` (`.mvn/`): the `0.0.0` in the POMs is a placeholder; on a branch the version becomes `<branch>-SNAPSHOT`, on a `vX.Y.Z` tag it becomes `X.Y.Z`. Never edit the versions in the POMs. `.git-versioned-pom.xml` files are generated and ignored.
 - Releases are done by pushing a `v*` tag: `.github/workflows/release.yml` deploys to the Gatling staging repository on CodeArtifact with the `Release` profile (sources, javadoc, GPG signing).
 - `.github/workflows/ci.yml` runs `mvn clean verify` on pull requests and `main`; Dependabot PRs (Maven and GitHub Actions, weekly) are rebase-merged by `auto-merge.yml` once the build passes. These files are ported from `gatling/gatling-maven-plugin`; keep them in sync with it.
-- This is a fork of `burtcorp/jmespath-java`, published as `io.gatling:gatling-jmespath-*` with `io.gatling.jmespath` packages to avoid classpath conflicts with the original. It stays under the original BSD license: don't add Gatling's Apache license headers to the sources.
+- This is a fork of `burtcorp/jmespath-java` (archived in 2024), published as `io.gatling:gatling-jmespath-*` with `io.gatling.jmespath` packages to avoid classpath conflicts with the original. It stays under the original BSD license: never use Gatling's Apache license header here.
+- License headers (`src/etc/`, applied by Spotless): files still as in upstream carry only Burt's copyright (`header-original.txt`); files Gatling created or modified also carry GatlingCorp's (`header-modified.txt`), the default. Upstream files are listed in the root `pom.xml`, in both the `includes` of the first Spotless format and the `excludes` of the second: when you modify one of them, remove it from both lists so that it gets GatlingCorp's copyright. Reformatting and the `io.burt` to `io.gatling` package rename don't count as modifications.
 - Gatling's `JmesPathSubsets` (gatling-core) reads the private fields `SequenceNode.nodes`, `PropertyNode.rawPropertyName`, `IndexNode.index` and `ProjectionNode.projection` by reflection: keep these names.
 
 ## Architecture

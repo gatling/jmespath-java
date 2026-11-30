@@ -30,6 +30,7 @@
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
     <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+    <spotless-maven-plugin.version>3.12.0</spotless-maven-plugin.version>
   </properties>
 
   <licenses>
@@ -135,6 +136,185 @@
       <plugin>
         <artifactId>maven-deploy-plugin</artifactId>
         <version>${maven-deploy-plugin.version}</version>
+      </plugin>
+      <plugin>
+        <groupId>com.diffplug.spotless</groupId>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <version>${spotless-maven-plugin.version}</version>
+        <configuration>
+          <!--
+            License headers. Every source file keeps the original BSD license and Burt's copyright.
+            Files that Gatling created or modified (beyond the io.burt to io.gatling package rename and
+            reformatting) also carry GatlingCorp's copyright: that's the default. The files below are
+            still as in burtcorp/jmespath-java and only get the original header: remove a file from
+            BOTH lists below when you modify it.
+          -->
+          <formats>
+            <format>
+              <includes>
+                <include>src/main/antlr4/io/gatling/jmespath/parser/JmesPath.g4</include>
+                <include>src/main/java/io/gatling/jmespath/Expression.java</include>
+                <include>src/main/java/io/gatling/jmespath/JmesPath.java</include>
+                <include>src/main/java/io/gatling/jmespath/JmesPathException.java</include>
+                <include>src/main/java/io/gatling/jmespath/JmesPathType.java</include>
+                <include>src/main/java/io/gatling/jmespath/RuntimeConfiguration.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ArgumentConstraint.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ArgumentError.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ArgumentTypeException.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ArrayMathFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/AvgFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/CompareByFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/CompareFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/EndsWithFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/Function.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/FunctionArgument.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/FunctionCallException.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/FunctionConfigurationException.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/FunctionRegistry.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/JoinFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/KeysFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/MapFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/MaxByFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/MaxFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/MergeFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/MinByFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/MinFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/NotNullFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ReverseFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/SortByFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/SortFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/StartsWithFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ToArrayFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ToStringFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/TransformByFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/TypeFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/function/ValuesFunction.java</include>
+                <include>src/main/java/io/gatling/jmespath/jcf/JsonParser.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/AndNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/ComparisonNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/CreateArrayNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/CurrentNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/ExpressionReferenceNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/FlattenObjectNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/FunctionCallNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/IndexNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/NegateNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/Node.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/NodeFactory.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/Operator.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/OperatorNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/OrNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/ProjectionNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/PropertyNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/SequenceNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/StandardNodeFactory.java</include>
+                <include>src/main/java/io/gatling/jmespath/node/StringNode.java</include>
+                <include>src/main/java/io/gatling/jmespath/parser/ParseError.java</include>
+                <include>src/main/java/io/gatling/jmespath/parser/ParseException.java</include>
+                <include>src/main/java/io/gatling/jmespath/util/AntlrHelper.java</include>
+                <include>src/main/java/io/gatling/jmespath/util/StringEscapeHelper.java</include>
+                <include>src/test/java/io/gatling/jmespath/jackson/JacksonComplianceTest.java</include>
+                <include>src/test/java/io/gatling/jmespath/jcf/JcfComplianceTest.java</include>
+              </includes>
+              <licenseHeader>
+                <file>${maven.multiModuleProjectDirectory}/src/etc/header-original.txt</file>
+                <delimiter>(package |grammar )</delimiter>
+              </licenseHeader>
+            </format>
+            <format>
+              <includes>
+                <include>src/main/java/**/*.java</include>
+                <include>src/test/java/**/*.java</include>
+                <include>src/main/antlr4/**/*.g4</include>
+              </includes>
+              <excludes>
+                <exclude>src/main/antlr4/io/gatling/jmespath/parser/JmesPath.g4</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/Expression.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/JmesPath.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/JmesPathException.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/JmesPathType.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/RuntimeConfiguration.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ArgumentConstraint.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ArgumentError.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ArgumentTypeException.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ArrayMathFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/AvgFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/CompareByFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/CompareFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/EndsWithFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/Function.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/FunctionArgument.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/FunctionCallException.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/FunctionConfigurationException.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/FunctionRegistry.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/JoinFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/KeysFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/MapFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/MaxByFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/MaxFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/MergeFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/MinByFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/MinFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/NotNullFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ReverseFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/SortByFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/SortFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/StartsWithFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ToArrayFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ToStringFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/TransformByFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/TypeFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/function/ValuesFunction.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/jcf/JsonParser.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/AndNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/ComparisonNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/CreateArrayNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/CurrentNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/ExpressionReferenceNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/FlattenObjectNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/FunctionCallNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/IndexNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/NegateNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/Node.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/NodeFactory.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/Operator.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/OperatorNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/OrNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/ProjectionNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/PropertyNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/SequenceNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/StandardNodeFactory.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/node/StringNode.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/parser/ParseError.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/parser/ParseException.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/util/AntlrHelper.java</exclude>
+                <exclude>src/main/java/io/gatling/jmespath/util/StringEscapeHelper.java</exclude>
+                <exclude>src/test/java/io/gatling/jmespath/jackson/JacksonComplianceTest.java</exclude>
+                <exclude>src/test/java/io/gatling/jmespath/jcf/JcfComplianceTest.java</exclude>
+              </excludes>
+              <licenseHeader>
+                <file>${maven.multiModuleProjectDirectory}/src/etc/header-modified.txt</file>
+                <delimiter>(package |grammar )</delimiter>
+              </licenseHeader>
+            </format>
+          </formats>
+        </configuration>
+        <executions>
+          <execution>
+            <id>spotless-apply</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>apply</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>spotless-verify</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>

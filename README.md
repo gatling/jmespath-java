@@ -180,4 +180,4 @@ To release, push a `vX.Y.Z` tag: the `Release` workflow builds the artifacts wit
 
 # Copyright
 
-© 2016 Burt Intelligence AB and contributors, see LICENSE.txt (BSD 3-Clause).
+© 2016 Burt Intelligence AB and contributors, © 2026 GatlingCorp for its modifications, see LICENSE.txt (BSD 3-Clause).
