@@ -125,6 +125,12 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
   }
 
   @Override
+  public int size(JsonNode value) {
+    value = resolve(value);
+    return (value.isArray() || value.isObject()) ? value.size() : 0;
+  }
+
+  @Override
   public String toString(JsonNode str) {
     str = resolve(str);
     if (str.isTextual() || str.isBinary()) {

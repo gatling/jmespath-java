@@ -57,6 +57,19 @@ public class JcfRuntime extends BaseRuntime<Object> {
   }
 
   @Override
+  @SuppressWarnings("unchecked")
+  public int size(Object value) {
+    switch (typeOf(value)) {
+      case ARRAY:
+        return ((Collection<Object>) value).size();
+      case OBJECT:
+        return ((Map<Object, Object>) value).size();
+      default:
+        return 0;
+    }
+  }
+
+  @Override
   public String toString(Object str) {
     if (typeOf(str) == STRING) {
       return (String) str;

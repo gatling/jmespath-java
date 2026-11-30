@@ -2747,4 +2747,18 @@ public abstract class JmesPathRuntimeTest<T> {
     T result = search("max(@)", parse("[\"\\uD83D\\uDE00\", \"\\uFF21\"]"));
     assertThat(result, is(parse("\"\\uD83D\\uDE00\"")));
   }
+
+  @Test
+  public void sizeCountsArrayElementsAndObjectProperties() {
+    assertThat(runtime().size(parse("[1, 2, 3]")), is(3));
+    assertThat(runtime().size(parse("{\"a\": 1, \"b\": 2}")), is(2));
+    assertThat(runtime().size(parse("[]")), is(0));
+    assertThat(runtime().size(parse("\"abc\"")), is(0));
+    assertThat(runtime().size(parse("null")), is(0));
+  }
+
+  @Test
+  public void lengthOfAnObjectIsItsNumberOfProperties() {
+    assertThat(search("length(@)", parse("{\"a\": 1, \"b\": {\"c\": 2}}")), is(jsonNumber(2)));
+  }
 }

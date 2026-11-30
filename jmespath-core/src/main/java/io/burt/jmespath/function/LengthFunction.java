@@ -17,7 +17,7 @@ public class LengthFunction extends BaseFunction {
       String str = runtime.toString(subject);
       return runtime.createNumber(str.codePointCount(0, str.length()));
     } else {
-      return runtime.createNumber(runtime.toList(subject).size());
+      return runtime.createNumber(runtime.size(subject));
     }
   }
 }

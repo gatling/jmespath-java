@@ -33,6 +33,16 @@ public interface Adapter<T> extends JmesPath<T>, Comparator<T> {
   List<T> toList(T value);
 
   /**
+   * Returns the number of elements of an array or of properties of an object,
+   * and 0 for all other types. This is the size of {@link #toList}, which the
+   * default implementation computes; runtimes should override it when they can
+   * avoid creating that list.
+   */
+  default int size(T value) {
+    return toList(value).size();
+  }
+
+  /**
    * Converts the argument to a {@link String}. When the argument represents a string
    * its string value is returned, otherwise a string with the value encoded
    * as JSON is returned.
