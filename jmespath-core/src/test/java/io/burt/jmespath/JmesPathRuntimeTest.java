@@ -2707,6 +2707,29 @@ public abstract class JmesPathRuntimeTest<T> {
   }
 
   @Test
+  public void indexOutsideTheIntRangeProducesNull() {
+    T input = parse("[1, 2, 3]");
+    assertThat(search("[99999999999]", input), is(jsonNull()));
+    assertThat(search("[-99999999999]", input), is(jsonNull()));
+    assertThat(search("[99999999999999999999999]", input), is(jsonNull()));
+  }
+
+  @Test
+  public void sliceBoundsOutsideTheIntRangeAreClamped() {
+    T input = parse("[1, 2, 3]");
+    assertThat(search("[0:99999999999]", input), is(parse("[1, 2, 3]")));
+    assertThat(search("[-99999999999:]", input), is(parse("[1, 2, 3]")));
+    assertThat(search("[:-99999999999:-1]", input), is(parse("[3, 2, 1]")));
+  }
+
+  @Test
+  public void sliceStepsOutsideTheIntRangeTakeOneElement() {
+    T input = parse("[1, 2, 3]");
+    assertThat(search("[::99999999999]", input), is(parse("[1]")));
+    assertThat(search("[::-99999999999]", input), is(parse("[3]")));
+  }
+
+  @Test
   public void sliceHandlesLargeStepsWithoutOverflowing() {
     T input = parse("[1, 2, 3, 4, 5, 6, 7]");
     assertThat(search("[0:5:2147483647]", input), is(parse("[1]")));

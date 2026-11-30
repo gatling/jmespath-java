@@ -84,6 +84,20 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
     return id;
   }
 
+  /**
+   * Parses an index or slice bound. JMESPath allows integers of any size, but
+   * no array can hold more than {@link Integer#MAX_VALUE} elements, so values
+   * outside the int range are clamped to it without changing the result.
+   */
+  private static int parseSignedInt(Token token) {
+    String text = token.getText();
+    try {
+      return Integer.parseInt(text);
+    } catch (NumberFormatException nfe) {
+      return text.startsWith("-") ? Integer.MIN_VALUE : Integer.MAX_VALUE;
+    }
+  }
+
   private void checkForUnescapedBackticks(Token token) {
     int unescapedBacktickIndex = indexOfUnescapedBacktick(token.getText());
     if (unescapedBacktickIndex > -1) {
@@ -241,7 +255,7 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
 
   @Override
   public Node<T> visitBracketIndex(JmesPathParser.BracketIndexContext ctx) {
-    int index = Integer.parseInt(ctx.SIGNED_INT().getText());
+    int index = parseSignedInt(ctx.SIGNED_INT().getSymbol());
     chainedNode = createSequenceIfChained(nodeFactory.createIndex(index));
     return null;
   }
@@ -260,13 +274,13 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
     Integer step = null;
     JmesPathParser.SliceContext sliceCtx = ctx.slice();
     if (sliceCtx.start != null) {
-      start = Integer.parseInt(sliceCtx.start.getText());
+      start = parseSignedInt(sliceCtx.start);
     }
     if (sliceCtx.stop != null) {
-      stop = Integer.parseInt(sliceCtx.stop.getText());
+      stop = parseSignedInt(sliceCtx.stop);
     }
     if (sliceCtx.step != null) {
-      step = Integer.parseInt(sliceCtx.step.getText());
+      step = parseSignedInt(sliceCtx.step);
       if (step == 0) {
         errors.parseError(String.format("invalid value %d for step size", step), sliceCtx.step.getStartIndex());
       }
