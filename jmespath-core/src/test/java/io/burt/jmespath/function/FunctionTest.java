@@ -8,6 +8,8 @@ import java.util.Arrays;
 
 import io.burt.jmespath.Adapter;
 import io.burt.jmespath.JmesPathType;
+import io.burt.jmespath.RuntimeConfiguration;
+import io.burt.jmespath.parser.ParseException;
 import io.burt.jmespath.node.ExpressionReferenceNode;
 import io.burt.jmespath.node.PropertyNode;
 import io.burt.jmespath.jcf.JcfRuntime;
@@ -472,5 +474,38 @@ public class FunctionTest {
     } catch (ArgumentTypeException ate) {
       assertThat(ate.getMessage(), containsString("Invalid argument type calling \"gief_expression\": expected expression but was number"));
     }
+  }
+
+  private static <T> T searchWithFunction(Function function, String expression) {
+    @SuppressWarnings("unchecked")
+    Adapter<T> runtime = (Adapter<T>) new JcfRuntime(new RuntimeConfiguration.Builder().withFunctionRegistry(FunctionRegistry.defaultRegistry().extend(function)).build());
+    return runtime.compile(expression).search(runtime.parseString("{}"));
+  }
+
+  @Test
+  public void fixedArgumentsCanBeFollowedByAVariadicList() {
+    Function format = new TestFunction("format", ArgumentConstraints.listOf(
+      ArgumentConstraints.typeOf(JmesPathType.STRING),
+      ArgumentConstraints.listOf(0, ArgumentConstraints.anyValue())
+    )) {};
+    searchWithFunction(format, "format('x')");
+    searchWithFunction(format, "format('x', `1`, `2`)");
+    assertThat(format.argumentConstraints().maxArity(), is(-1));
+    try {
+      searchWithFunction(format, "format()");
+      fail("No exception was thrown");
+    } catch (ParseException pe) {
+      assertThat(pe.getMessage(), containsString("invalid arity calling \"format\" (expected at least 1 but was 0)"));
+    }
+  }
+
+  @Test
+  public void fixedArgumentsCanBeFollowedByAHomogeneousListWithoutAPracticalLimit() {
+    Function pick = new TestFunction("pick", ArgumentConstraints.listOf(
+      ArgumentConstraints.typeOf(JmesPathType.OBJECT),
+      ArgumentConstraints.listOf(1, Integer.MAX_VALUE, ArgumentConstraints.typeOf(JmesPathType.STRING))
+    )) {};
+    searchWithFunction(pick, "pick(@, 'a', 'b')");
+    assertThat(pick.argumentConstraints().maxArity(), is(Integer.MAX_VALUE));
   }
 }

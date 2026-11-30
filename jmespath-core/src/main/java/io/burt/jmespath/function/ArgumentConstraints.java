@@ -145,7 +145,7 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    public boolean arityViolated(int n) { return (n < minArity || maxArity < n); }
+    public boolean arityViolated(int n) { return n < minArity || (maxArity >= 0 && maxArity < n); }
 
     @Override
     public String expectedType() {
@@ -212,12 +212,19 @@ public final class ArgumentConstraints {
       return min;
     }
 
+    /**
+     * Sums the maximum arities of the constraints, returning -1 (unbounded)
+     * when one of them is unbounded and saturating at {@link Integer#MAX_VALUE}.
+     */
     private static int calculateMaxArity(ArgumentConstraint[] subConstraints) {
-      int max = 0;
+      long max = 0;
       for (ArgumentConstraint constraint : subConstraints) {
+        if (constraint.maxArity() < 0) {
+          return -1;
+        }
         max += constraint.maxArity();
       }
-      return max;
+      return (int) Math.min(max, Integer.MAX_VALUE);
     }
 
     @Override
@@ -228,7 +235,7 @@ public final class ArgumentConstraints {
           if (error.hasNext()) {
             return error;
           }
-        } else {
+        } else if (subConstraints[i].minArity() > 0) {
           return singletonIterator(ArgumentError.createArityError());
         }
       }
@@ -260,8 +267,6 @@ public final class ArgumentConstraints {
       }
     }
 
-    @Override
-    public boolean arityViolated(int n) { return n < minArity(); }
   }
 
 

@@ -22,7 +22,7 @@ public class ArityException extends FunctionCallException {
     buffer.append(" arity calling \"").append(function.name()).append("\"");
     if (maxArity == minArity) {
       buffer.append(String.format(" (expected %d but was %d)", minArity, numArguments));
-    } else if (numArguments < minArity) {
+    } else if (numArguments < minArity || maxArity < 0) {
       buffer.append(String.format(" (expected at least %d but was %d)", minArity, numArguments));
     } else {
       buffer.append(String.format(" (expected at most %d but was %d)", maxArity, numArguments));
