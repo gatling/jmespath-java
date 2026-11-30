@@ -287,22 +287,45 @@ public final class ArgumentConstraints {
     protected abstract <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument);
   }
 
-  private static class AnyValue extends TypeCheck {
+  /**
+   * A type check whose outcome depends only on the {@link JmesPathType} of a
+   * value, which lets {@link ArrayOf} check array elements without wrapping
+   * each of them in a {@link FunctionArgument}.
+   */
+  private static abstract class ValueTypeCheck extends TypeCheck {
+    public ValueTypeCheck(String expectedType) {
+      super(expectedType);
+    }
+
+    protected abstract boolean acceptsType(JmesPathType type);
+
+    @Override
+    protected <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument) {
+      if (argument.isExpression()) {
+        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), EXPRESSION_TYPE));
+      } else {
+        JmesPathType actualType = runtime.typeOf(argument.value());
+        if (acceptsType(actualType)) {
+          return emptyIterator();
+        } else {
+          return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), actualType.toString()));
+        }
+      }
+    }
+  }
+
+  private static class AnyValue extends ValueTypeCheck {
     public AnyValue() {
       super("any value");
     }
 
     @Override
-    protected <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument) {
-      if (argument.isExpression()) {
-        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError("any value", EXPRESSION_TYPE));
-      } else {
-        return emptyIterator();
-      }
+    protected boolean acceptsType(JmesPathType type) {
+      return true;
     }
   }
 
-  private static class TypeOf extends TypeCheck {
+  private static class TypeOf extends ValueTypeCheck {
     private final JmesPathType expectedType;
 
     public TypeOf(JmesPathType expectedType) {
@@ -311,20 +334,12 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    protected <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument) {
-      if (argument.isExpression()) {
-        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType.toString(), EXPRESSION_TYPE));
-      } else {
-        JmesPathType actualType = runtime.typeOf(argument.value());
-        if (actualType != expectedType) {
-          return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType.toString(), actualType.toString()));
-        }
-      }
-      return emptyIterator();
+    protected boolean acceptsType(JmesPathType type) {
+      return type == expectedType;
     }
   }
 
-  private static class TypeOfEither extends TypeCheck {
+  private static class TypeOfEither extends ValueTypeCheck {
     private final JmesPathType[] expectedTypes;
 
     public TypeOfEither(JmesPathType[] expectedTypes) {
@@ -346,18 +361,13 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    protected <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument) {
-      if (argument.isExpression()) {
-        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), EXPRESSION_TYPE));
-      } else {
-        JmesPathType actualType = runtime.typeOf(argument.value());
-        for (int i = 0; i < expectedTypes.length; i++) {
-          if (expectedTypes[i] == actualType) {
-            return emptyIterator();
-          }
+    protected boolean acceptsType(JmesPathType type) {
+      for (JmesPathType expectedType : expectedTypes) {
+        if (expectedType == type) {
+          return true;
         }
-        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), actualType.toString()));
       }
+      return false;
     }
   }
 
@@ -410,36 +420,56 @@ public final class ArgumentConstraints {
 
     private <T> Iterator<ArgumentError> checkElements(Adapter<T> runtime, T value) {
       List<T> elements = runtime.toList(value);
-      if (subConstraint instanceof AnyValue) {
+      if (elements.isEmpty() || subConstraint instanceof AnyValue) {
         // array elements are always values, never expressions, and an array
         // of any value may mix types
         return emptyIterator();
       }
-      if (!elements.isEmpty()) {
-        List<FunctionArgument<T>> wrappedElements = new ArrayList<>(elements.size());
-        Set<JmesPathType> types = new LinkedHashSet<>();
-        for (T element : elements) {
-          wrappedElements.add(FunctionArgument.of(element));
-          types.add(runtime.typeOf(element));
+      JmesPathType elementType = null;
+      for (T element : elements) {
+        JmesPathType type = runtime.typeOf(element);
+        if (elementType == null) {
+          elementType = type;
+        } else if (type != elementType) {
+          return singletonIterator(createMixedTypesError(runtime, elements));
         }
-        if (types.size() > 1) {
-          return singletonIterator(createMixedTypesError(types));
+      }
+      if (subConstraint instanceof ValueTypeCheck) {
+        if (((ValueTypeCheck) subConstraint).acceptsType(elementType)) {
+          return emptyIterator();
+        } else {
+          return singletonIterator(createElementTypeError(elementType.toString()));
         }
-        Iterator<FunctionArgument<T>> wrappedElementsIterator = wrappedElements.iterator();
-        while (wrappedElementsIterator.hasNext()) {
-          Iterator<ArgumentError> error = subConstraint.check(runtime, wrappedElementsIterator, false);
-          if (error.hasNext()) {
-            ArgumentError e = error.next();
-            if (e instanceof ArgumentError.ArgumentTypeError) {
-              ArgumentError.ArgumentTypeError ee = (ArgumentError.ArgumentTypeError) e;
-              return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), String.format("array containing %s", ee.actualType())));
-            } else {
-              return singletonIterator(e);
-            }
+      }
+      List<FunctionArgument<T>> wrappedElements = new ArrayList<>(elements.size());
+      for (T element : elements) {
+        wrappedElements.add(FunctionArgument.of(element));
+      }
+      Iterator<FunctionArgument<T>> wrappedElementsIterator = wrappedElements.iterator();
+      while (wrappedElementsIterator.hasNext()) {
+        Iterator<ArgumentError> error = subConstraint.check(runtime, wrappedElementsIterator, false);
+        if (error.hasNext()) {
+          ArgumentError e = error.next();
+          if (e instanceof ArgumentError.ArgumentTypeError) {
+            return singletonIterator(createElementTypeError(((ArgumentError.ArgumentTypeError) e).actualType()));
+          } else {
+            return singletonIterator(e);
           }
         }
       }
       return emptyIterator();
+    }
+
+    private ArgumentError createElementTypeError(String actualType) {
+      return ArgumentError.createArgumentTypeError(expectedType(), String.format("array containing %s", actualType));
+    }
+
+    private <T> ArgumentError createMixedTypesError(Adapter<T> runtime, List<T> elements) {
+      Set<JmesPathType> types = new LinkedHashSet<>();
+      for (T element : elements) {
+        types.add(runtime.typeOf(element));
+      }
+      return createMixedTypesError(types);
     }
 
     private ArgumentError createMixedTypesError(Set<JmesPathType> types) {
