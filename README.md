@@ -100,7 +100,7 @@ import io.burt.jmespath.function.ArgumentConstraints;
 public class SinFunction extends BaseFunction {
   public SinFunction() {
     // This is how you tell the type checker what arguments your function accepts
-    super(ArgumentConstraints.typeOf(JmesPathType.NUMBER);
+    super(ArgumentConstraints.typeOf(JmesPathType.NUMBER));
   }
 
   @Override
