@@ -2,6 +2,7 @@ package io.burt.jmespath.node;
 
 import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 
 import io.burt.jmespath.Adapter;
@@ -10,6 +11,8 @@ import io.burt.jmespath.JmesPathType;
 
 public class CreateObjectNode<T> extends Node<T> {
   private final List<Entry<T>> entries;
+  /** The keys of the entries, created once rather than on each evaluation. */
+  private final List<T> keys;
 
   public static class Entry<U> {
     private final String key;
@@ -52,6 +55,10 @@ public class CreateObjectNode<T> extends Node<T> {
   public CreateObjectNode(Adapter<T> runtime, List<Entry<T>> entries) {
     super(runtime);
     this.entries = entries;
+    this.keys = new ArrayList<>(entries.size());
+    for (Entry<T> entry : entries) {
+      keys.add(runtime.createString(entry.key()));
+    }
   }
 
   @Override
@@ -60,8 +67,8 @@ public class CreateObjectNode<T> extends Node<T> {
       return input;
     } else {
       Map<T, T> object = new LinkedHashMap<>();
-      for (Entry<T> entry : entries) {
-        object.put(runtime.createString(entry.key()), entry.value().search(input));
+      for (int i = 0; i < entries.size(); i++) {
+        object.put(keys.get(i), entries.get(i).value().search(input));
       }
       return runtime.createObject(object);
     }
