@@ -818,9 +818,16 @@ public class ParserTest {
   }
 
   @Test
-  public void backslashesMustBeEscapedInRawStrings() {
-    Expression<Object> expected = String("\\");
+  public void doubleBackslashesAreKeptInRawStrings() {
+    Expression<Object> expected = String("\\\\");
     Expression<Object> actual = compile("'\\\\'");
+    assertThat(actual, is(expected));
+  }
+
+  @Test
+  public void backslashesBeforeOtherCharactersAreKeptInRawStrings() {
+    Expression<Object> expected = String("a\\b\\\\c\\\\'d");
+    Expression<Object> actual = compile("'a\\b\\\\c\\\\\\'d'");
     assertThat(actual, is(expected));
   }
 

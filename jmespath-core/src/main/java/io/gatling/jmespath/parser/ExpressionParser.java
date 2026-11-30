@@ -31,8 +31,12 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
           true, '"', '"', '/', '/', '\\', '\\', 'b', '\b', 'f', '\f', 'n', '\n', 'r', '\r', 't',
           '\t');
 
+  /**
+   * In raw strings, \' is the only escape sequence: other backslashes, including a backslash
+   * followed by another backslash, are kept as is.
+   */
   private static final StringEscapeHelper rawStringEscapeHelper =
-      new StringEscapeHelper(false, '\'', '\'', '\\', '\\');
+      new StringEscapeHelper(false, '\'', '\'');
 
   private static final StringEscapeHelper jsonLiteralEscapeHelper =
       new StringEscapeHelper(false, '`', '`');
