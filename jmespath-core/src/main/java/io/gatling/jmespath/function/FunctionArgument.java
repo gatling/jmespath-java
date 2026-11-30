@@ -10,10 +10,9 @@ package io.gatling.jmespath.function;
 import io.gatling.jmespath.Expression;
 
 /**
- * In JMESPath most functions take regular values as arguments, but some are
- * higher order functions and take expressions. This class exists so that
- * argument lists can have a single type, while still contain a mix of values
- * and expressions.
+ * In JMESPath most functions take regular values as arguments, but some are higher order functions
+ * and take expressions. This class exists so that argument lists can have a single type, while
+ * still contain a mix of values and expressions.
  */
 public abstract class FunctionArgument<T> {
   private static class V<U> extends FunctionArgument<U> {
@@ -24,10 +23,14 @@ public abstract class FunctionArgument<T> {
     }
 
     @Override
-    public U value() { return value; }
+    public U value() {
+      return value;
+    }
 
     @Override
-    public boolean isValue() { return true; }
+    public boolean isValue() {
+      return true;
+    }
   }
 
   private static class E<U> extends FunctionArgument<U> {
@@ -38,43 +41,50 @@ public abstract class FunctionArgument<T> {
     }
 
     @Override
-    public Expression<U> expression() { return expression; }
+    public Expression<U> expression() {
+      return expression;
+    }
 
     @Override
-    public boolean isExpression() { return true; }
+    public boolean isExpression() {
+      return true;
+    }
   }
 
-  /**
-   * Creates a new function argument that contains a value.
-   */
+  /** Creates a new function argument that contains a value. */
   public static <U> FunctionArgument<U> of(U value) {
     return new V<>(value);
   }
 
-  /**
-   * Creates a new function argument that contains an expression.
-   */
+  /** Creates a new function argument that contains an expression. */
   public static <U> FunctionArgument<U> of(Expression<U> expression) {
     return new E<>(expression);
   }
 
-  private FunctionArgument() { }
+  private FunctionArgument() {}
 
   /**
-   * Returns the expression contained in this argument, or null if this argument
-   * is not an expression argument.
+   * Returns the expression contained in this argument, or null if this argument is not an
+   * expression argument.
    */
-  public Expression<T> expression() { return null; }
+  public Expression<T> expression() {
+    return null;
+  }
 
   /**
-   * Returns the value contained in this argument, or null if this argument is
-   * not a value argument.
+   * Returns the value contained in this argument, or null if this argument is not a value argument.
    */
-  public T value() { return null; }
+  public T value() {
+    return null;
+  }
 
   /** Returns true when this argument contains an expression */
-  public boolean isExpression() { return false; }
+  public boolean isExpression() {
+    return false;
+  }
 
   /** Returns true when this argument contains a value */
-  public boolean isValue() { return false; }
+  public boolean isValue() {
+    return false;
+  }
 }

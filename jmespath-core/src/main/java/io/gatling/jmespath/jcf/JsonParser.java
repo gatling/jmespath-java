@@ -7,33 +7,24 @@
  */
 package io.gatling.jmespath.jcf;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import org.antlr.v4.runtime.tree.ParseTree;
-
 import io.gatling.jmespath.Adapter;
-import io.gatling.jmespath.util.StringEscapeHelper;
-import io.gatling.jmespath.util.AntlrHelper;
-import io.gatling.jmespath.parser.ParseErrorAccumulator;
-import io.gatling.jmespath.parser.ParseException;
 import io.gatling.jmespath.parser.JmesPathBaseVisitor;
 import io.gatling.jmespath.parser.JmesPathParser;
+import io.gatling.jmespath.parser.ParseErrorAccumulator;
+import io.gatling.jmespath.parser.ParseException;
+import io.gatling.jmespath.util.AntlrHelper;
+import io.gatling.jmespath.util.StringEscapeHelper;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 public class JsonParser extends JmesPathBaseVisitor<Object> {
-  private static final StringEscapeHelper jsonEscapeHelper = new StringEscapeHelper(
-    true,
-    '"', '"',
-    '/', '/',
-    '\\', '\\',
-    'b', '\b',
-    'f', '\f',
-    'n', '\n',
-    'r', '\r',
-    't', '\t'
-  );
+  private static final StringEscapeHelper jsonEscapeHelper =
+      new StringEscapeHelper(
+          true, '"', '"', '/', '/', '\\', '\\', 'b', '\b', 'f', '\f', 'n', '\n', 'r', '\r', 't',
+          '\t');
 
   private final ParseTree tree;
   private final Adapter<Object> runtime;
@@ -109,10 +100,15 @@ public class JsonParser extends JmesPathBaseVisitor<Object> {
   @Override
   public Object visitJsonConstantValue(JmesPathParser.JsonConstantValueContext ctx) {
     switch (ctx.getText().charAt(0)) {
-      case 't': return runtime.createBoolean(true);
-      case 'f': return runtime.createBoolean(false);
-      case 'n': return runtime.createNull();
-      default: throw new IllegalStateException(String.format("Expected true, false or null but encountered %s", ctx.getText()));
+      case 't':
+        return runtime.createBoolean(true);
+      case 'f':
+        return runtime.createBoolean(false);
+      case 'n':
+        return runtime.createNull();
+      default:
+        throw new IllegalStateException(
+            String.format("Expected true, false or null but encountered %s", ctx.getText()));
     }
   }
 }

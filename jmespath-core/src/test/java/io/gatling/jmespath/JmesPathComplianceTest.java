@@ -8,33 +8,32 @@
  */
 package io.gatling.jmespath;
 
-import java.util.Collection;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
-import java.util.List;
-import java.util.LinkedList;
-import java.util.Enumeration;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.io.IOException;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
-import java.net.URISyntaxException;
-import java.util.jar.JarFile;
+import java.util.Collection;
+import java.util.Enumeration;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.jar.JarEntry;
-
+import java.util.jar.JarFile;
+import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
+import org.hamcrest.Matcher;
 import org.junit.jupiter.api.DynamicContainer;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
-import org.hamcrest.Matcher;
-
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.allOf;
 
 public abstract class JmesPathComplianceTest<T> {
   private static final String TESTS_PATH = "jmespath.test/tests/";
@@ -42,16 +41,18 @@ public abstract class JmesPathComplianceTest<T> {
   protected abstract Adapter<T> runtime();
 
   /**
-   * Runs the official JMESPath compliance suite, with one container per
-   * feature file (functions, slice, etc.) and one test per case.
+   * Runs the official JMESPath compliance suite, with one container per feature file (functions,
+   * slice, etc.) and one test per case.
    */
   @TestFactory
   public Stream<DynamicContainer> compliance() {
     return StreamSupport.stream(getFeatureNames().spliterator(), false)
-      .sorted()
-      .map(featureName -> DynamicContainer.dynamicContainer(featureName,
-        getTests(featureName).stream().map(test -> DynamicTest.dynamicTest(test.name(), test::run))
-      ));
+        .sorted()
+        .map(featureName ->
+            DynamicContainer.dynamicContainer(
+                featureName,
+                getTests(featureName).stream()
+                    .map(test -> DynamicTest.dynamicTest(test.name(), test::run))));
   }
 
   public static class ComplianceTest<U> {
@@ -64,7 +65,16 @@ public abstract class JmesPathComplianceTest<T> {
     private final String suiteComment;
     private final String testComment;
 
-    public ComplianceTest(Adapter<U> runtime, String featureName, String expression, U input, U expectedResult, String expectedError, String suiteComment, String testComment, String benchmark) {
+    public ComplianceTest(
+        Adapter<U> runtime,
+        String featureName,
+        String expression,
+        U input,
+        U expectedResult,
+        String expectedError,
+        String suiteComment,
+        String testComment,
+        String benchmark) {
       this.runtime = runtime;
       this.featureName = featureName;
       this.expression = expression;
@@ -97,10 +107,11 @@ public abstract class JmesPathComplianceTest<T> {
         U result = compiledExpression.search(input);
         if (expectedError == null) {
           assertThat(
-            String.format("Expected <%s> to be <%s>, expression <%s> compiled expression <%s>", result, expectedResult, expression, compiledExpression),
-            runtime.compare(expectedResult, result),
-            is(0)
-          );
+              String.format(
+                  "Expected <%s> to be <%s>, expression <%s> compiled expression <%s>",
+                  result, expectedResult, expression, compiledExpression),
+              runtime.compare(expectedResult, result),
+              is(0));
         } else {
           fail(String.format("Expected \"%s\" error", expectedError));
         }
@@ -121,7 +132,11 @@ public abstract class JmesPathComplianceTest<T> {
 
   protected T loadFeatureDescription(String featureName) {
     String path = String.format("/%s%s.json", TESTS_PATH, featureName);
-    try (BufferedReader reader = new BufferedReader(new InputStreamReader(JmesPathComplianceTest.class.getResourceAsStream(path), Charset.forName("UTF-8")))) {
+    try (BufferedReader reader =
+        new BufferedReader(
+            new InputStreamReader(
+                JmesPathComplianceTest.class.getResourceAsStream(path),
+                Charset.forName("UTF-8")))) {
       StringBuilder buffer = new StringBuilder();
       String line;
       while ((line = reader.readLine()) != null) {
@@ -138,18 +153,19 @@ public abstract class JmesPathComplianceTest<T> {
       List<String> featureNames = new LinkedList<>();
       URI uri = JmesPathComplianceTest.class.getResource(String.format("/%s", TESTS_PATH)).toURI();
       if (uri.getScheme().equals("jar")) {
-        String jarPath = uri.toString().substring("jar:file:".length(), uri.toString().indexOf("!"));
+        String jarPath =
+            uri.toString().substring("jar:file:".length(), uri.toString().indexOf("!"));
         try (JarFile jarFile = new JarFile(URLDecoder.decode(jarPath, "UTF-8"))) {
-	        Enumeration<JarEntry> entries = jarFile.entries();
-	        while (entries.hasMoreElements()) {
-	          String fileName = entries.nextElement().getName();
-	          if (fileName.startsWith(TESTS_PATH) && fileName.length() > TESTS_PATH.length()) {
+          Enumeration<JarEntry> entries = jarFile.entries();
+          while (entries.hasMoreElements()) {
+            String fileName = entries.nextElement().getName();
+            if (fileName.startsWith(TESTS_PATH) && fileName.length() > TESTS_PATH.length()) {
               int lastSlashIndex = fileName.lastIndexOf("/");
               int lastPeriodIndex = fileName.lastIndexOf(".");
               String featureName = fileName.substring(lastSlashIndex + 1, lastPeriodIndex);
-	            featureNames.add(featureName);
-	          }
-	        }
+              featureNames.add(featureName);
+            }
+          }
         }
       } else {
         File[] testFiles = new File(uri).listFiles();
@@ -183,7 +199,17 @@ public abstract class JmesPathComplianceTest<T> {
         String expectedError = valueAsStringOrNull(caseDescription, "error");
         String benchmark = valueAsStringOrNull(caseDescription, "benchmark");
         if (runtime().typeOf(expectedResult) != JmesPathType.NULL || expectedError != null) {
-          tests.add(new ComplianceTest<T>(runtime(), featureName, expression, input, expectedResult, expectedError, suiteComment, testComment, benchmark));
+          tests.add(
+              new ComplianceTest<T>(
+                  runtime(),
+                  featureName,
+                  expression,
+                  input,
+                  expectedResult,
+                  expectedError,
+                  suiteComment,
+                  testComment,
+                  benchmark));
         }
       }
     }

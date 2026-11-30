@@ -8,25 +8,23 @@
  */
 package io.gatling.jmespath.jackson;
 
-import java.util.AbstractList;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Iterator;
-import java.io.IOException;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.POJONode;
-
 import io.gatling.jmespath.BaseRuntime;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.RuntimeConfiguration;
+import java.io.IOException;
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 
 public class JacksonRuntime extends BaseRuntime<JsonNode> {
   private final ObjectMapper jsonParser;
@@ -72,10 +70,9 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
   }
 
   /**
-   * Compares numbers that fit in a long, or are both doubles or floats,
-   * without boxing them, and objects field by field without creating a node
-   * for each field name. Everything else is delegated to
-   * {@link BaseRuntime#compare}, which gives the same results.
+   * Compares numbers that fit in a long, or are both doubles or floats, without boxing them, and
+   * objects field by field without creating a node for each field name. Everything else is
+   * delegated to {@link BaseRuntime#compare}, which gives the same results.
    */
   @Override
   public int compare(JsonNode value1, JsonNode value2) {
@@ -171,7 +168,8 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
       case NUMBER:
         return true;
       default:
-        throw new IllegalStateException(String.format("Unknown node type encountered: %s", value.getNodeType()));
+        throw new IllegalStateException(
+            String.format("Unknown node type encountered: %s", value.getNodeType()));
     }
   }
 
@@ -193,7 +191,8 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
       case NUMBER:
         return JmesPathType.NUMBER;
       default:
-        throw new IllegalStateException(String.format("Unknown node type encountered: %s", value.getNodeType()));
+        throw new IllegalStateException(
+            String.format("Unknown node type encountered: %s", value.getNodeType()));
     }
   }
 
@@ -259,9 +258,9 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
   }
 
   /**
-   * Converts a {@link POJONode} to the JSON tree of the object it wraps, so
-   * that its type, properties and elements are those it would have once
-   * serialized. Other nodes are returned as is.
+   * Converts a {@link POJONode} to the JSON tree of the object it wraps, so that its type,
+   * properties and elements are those it would have once serialized. Other nodes are returned as
+   * is.
    */
   private JsonNode resolve(JsonNode value) {
     if (value.isPojo()) {

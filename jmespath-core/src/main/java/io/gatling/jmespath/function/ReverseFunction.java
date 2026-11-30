@@ -7,12 +7,11 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.ArrayList;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class ReverseFunction extends BaseFunction {
   public ReverseFunction() {
@@ -28,7 +27,8 @@ public class ReverseFunction extends BaseFunction {
       Collections.reverse(elements);
       return runtime.createArray(elements);
     } else {
-      return runtime.createString(new StringBuilder(runtime.toString(subject)).reverse().toString());
+      return runtime.createString(
+          new StringBuilder(runtime.toString(subject)).reverse().toString());
     }
   }
 }

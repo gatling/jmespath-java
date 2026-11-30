@@ -8,11 +8,10 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.util.NumberHelper;
+import java.util.List;
 
 public class SumFunction extends ArrayMathFunction {
   public SumFunction() {
@@ -20,8 +19,8 @@ public class SumFunction extends ArrayMathFunction {
   }
 
   /**
-   * Sums integers exactly as long as all values are integers and the sum
-   * fits in a long, and falls back to a floating point sum otherwise.
+   * Sums integers exactly as long as all values are integers and the sum fits in a long, and falls
+   * back to a floating point sum otherwise.
    */
   @Override
   protected <T> T performMathOperation(Adapter<T> runtime, List<T> values) {

@@ -17,12 +17,16 @@ public class ArgumentError {
       this.actualType = actualType;
     }
 
-    public String expectedType() { return expectedType; }
+    public String expectedType() {
+      return expectedType;
+    }
 
-    public String actualType() { return actualType; }
+    public String actualType() {
+      return actualType;
+    }
   }
 
-  public static class ArityError extends ArgumentError { }
+  public static class ArityError extends ArgumentError {}
 
   public static ArgumentError createArityError() {
     return new ArityError();

@@ -8,24 +8,23 @@
  */
 package io.gatling.jmespath.jcf;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Arrays;
-import java.util.Collections;
-
-import org.junit.jupiter.api.Test;
-
-import io.gatling.jmespath.Expression;
-import io.gatling.jmespath.JmesPathRuntimeTest;
-import io.gatling.jmespath.RuntimeConfiguration;
-import io.gatling.jmespath.Adapter;
-
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
+import io.gatling.jmespath.Adapter;
+import io.gatling.jmespath.Expression;
+import io.gatling.jmespath.JmesPathRuntimeTest;
+import io.gatling.jmespath.RuntimeConfiguration;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
 public class JcfTest extends JmesPathRuntimeTest<Object> {
   @Override
-  protected Adapter<Object> createRuntime(RuntimeConfiguration configuration) { return new JcfRuntime(configuration); }
+  protected Adapter<Object> createRuntime(RuntimeConfiguration configuration) {
+    return new JcfRuntime(configuration);
+  }
 
   @Test
   public void toListReturnsAListWhenGivenAnotherTypeOfCollection() {

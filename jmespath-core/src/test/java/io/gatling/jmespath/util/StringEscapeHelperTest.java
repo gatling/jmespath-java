@@ -8,11 +8,11 @@
  */
 package io.gatling.jmespath.util;
 
-import org.junit.jupiter.api.Test;
-
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import org.junit.jupiter.api.Test;
 
 public class StringEscapeHelperTest {
   @Test
@@ -31,11 +31,11 @@ public class StringEscapeHelperTest {
 
   @Test
   public void escapesAreReplacedByTheirReplacements() {
-    StringEscapeHelper escapeHelper = new StringEscapeHelper(
-      'n', '\n',
-      't', '\t',
-      'x', '!'
-    );
+    StringEscapeHelper escapeHelper =
+        new StringEscapeHelper(
+            'n', '\n',
+            't', '\t',
+            'x', '!');
     String unescaped = escapeHelper.unescape("\\thello\\nworld\\x");
     assertThat(unescaped, is("\thello\nworld!"));
   }
@@ -52,22 +52,22 @@ public class StringEscapeHelperTest {
 
   @Test
   public void specialCharsAreEscaped() {
-    StringEscapeHelper escapeHelper = new StringEscapeHelper(
-      'n', '\n',
-      't', '\t',
-      'x', '!'
-    );
+    StringEscapeHelper escapeHelper =
+        new StringEscapeHelper(
+            'n', '\n',
+            't', '\t',
+            'x', '!');
     String escaped = escapeHelper.escape("\thello\nworld!");
     assertThat(escaped, is("\\thello\\nworld\\x"));
   }
 
   @Test
   public void stringWithoutSpecialCharsIsNotModified() {
-    StringEscapeHelper escapeHelper = new StringEscapeHelper(
-      'n', '\n',
-      't', '\t',
-      'x', '!'
-    );
+    StringEscapeHelper escapeHelper =
+        new StringEscapeHelper(
+            'n', '\n',
+            't', '\t',
+            'x', '!');
     String escaped = escapeHelper.escape("hello world");
     assertThat(escaped, is("hello world"));
   }

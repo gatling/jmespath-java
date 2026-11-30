@@ -7,10 +7,9 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.List;
 
 public class AvgFunction extends ArrayMathFunction {
   public AvgFunction() {
@@ -28,7 +27,7 @@ public class AvgFunction extends ArrayMathFunction {
         sum += runtime.toNumber(n).doubleValue();
         count += 1;
       }
-      return runtime.createNumber(sum/count);
+      return runtime.createNumber(sum / count);
     }
   }
 }

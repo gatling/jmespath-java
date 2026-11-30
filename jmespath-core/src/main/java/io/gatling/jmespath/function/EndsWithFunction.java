@@ -7,17 +7,15 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.List;
 
 public class EndsWithFunction extends BaseFunction {
   public EndsWithFunction() {
     super(
-      ArgumentConstraints.typeOf(JmesPathType.STRING),
-      ArgumentConstraints.typeOf(JmesPathType.STRING)
-    );
+        ArgumentConstraints.typeOf(JmesPathType.STRING),
+        ArgumentConstraints.typeOf(JmesPathType.STRING));
   }
 
   @Override

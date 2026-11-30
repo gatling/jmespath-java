@@ -8,13 +8,12 @@
  */
 package io.gatling.jmespath.node;
 
+import io.gatling.jmespath.Adapter;
+import io.gatling.jmespath.JmesPathType;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-
-import io.gatling.jmespath.Adapter;
-import io.gatling.jmespath.JmesPathType;
 
 public class JsonLiteralNode<T> extends Node<T> {
   private final String rawValue;
@@ -30,9 +29,9 @@ public class JsonLiteralNode<T> extends Node<T> {
   }
 
   /**
-   * Returns the literal's value. Arrays and objects are copied on each call,
-   * since runtimes may represent them with mutable structures, and a caller
-   * modifying a result must not change the compiled expression.
+   * Returns the literal's value. Arrays and objects are copied on each call, since runtimes may
+   * represent them with mutable structures, and a caller modifying a result must not change the
+   * compiled expression.
    */
   @Override
   public T search(T input) {

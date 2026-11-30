@@ -7,18 +7,16 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-import java.util.Iterator;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.Iterator;
+import java.util.List;
 
 public class JoinFunction extends BaseFunction {
   public JoinFunction() {
     super(
-      ArgumentConstraints.typeOf(JmesPathType.STRING),
-      ArgumentConstraints.arrayOf(ArgumentConstraints.typeOf(JmesPathType.STRING))
-    );
+        ArgumentConstraints.typeOf(JmesPathType.STRING),
+        ArgumentConstraints.arrayOf(ArgumentConstraints.typeOf(JmesPathType.STRING)));
   }
 
   @Override

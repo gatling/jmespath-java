@@ -8,21 +8,22 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.Iterator;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Set;
-import java.util.LinkedHashSet;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * A DSL for describing argument constraints of functions.
+ *
+ * <p>For example, this is how <code>join</code> describes its arguments:
+ *
  * <p>
- * For example, this is how <code>join</code> describes its arguments:
- * <p>
+ *
  * <pre>
  * public JoinFunction() {
  *   super(
@@ -31,91 +32,88 @@ import io.gatling.jmespath.JmesPathType;
  *   );
  * }
  * </pre>
- * I.e. accept exactly two argument, where the first must be a string and the
- * second must be an array of strings.
- * <p>
- * The static methods of this class can be used to compose constraints for most
- * situations, but you can also create your own constraints (that can be combined
- * with other constraints) by implementing the {@link ArgumentConstraint}
- * interface.
+ *
+ * I.e. accept exactly two argument, where the first must be a string and the second must be an
+ * array of strings.
+ *
+ * <p>The static methods of this class can be used to compose constraints for most situations, but
+ * you can also create your own constraints (that can be combined with other constraints) by
+ * implementing the {@link ArgumentConstraint} interface.
  */
 public final class ArgumentConstraints {
   private static final String EXPRESSION_TYPE = "expression";
 
   /**
-   * Describes a heterogeneous list of arguments. Each argument is checked against
-   * the corresponding constraint. An {@link ArityException} will be thrown when
-   * the number of arguments does not exactly match the number of constraints.
-   * <p>
-   * May only be used as a top level constraint – and is already built in to
-   * {@link Function}, so direct usage of this method should not be needed.
+   * Describes a heterogeneous list of arguments. Each argument is checked against the corresponding
+   * constraint. An {@link ArityException} will be thrown when the number of arguments does not
+   * exactly match the number of constraints.
+   *
+   * <p>May only be used as a top level constraint – and is already built in to {@link Function}, so
+   * direct usage of this method should not be needed.
    */
   public static ArgumentConstraint listOf(ArgumentConstraint... constraints) {
     return new HeterogeneousListOf(constraints);
   }
 
   /**
-   * Describes a homogeneous list of arguments, of fixed or variable length.
-   * An {@link ArityException} will be thrown when there are fewer arguments
-   * than the specified minimum arity, or when there are more arguments than
-   * the specified maximum arity.
-   * <p>
-   * May only be used as a top level constraint.
+   * Describes a homogeneous list of arguments, of fixed or variable length. An {@link
+   * ArityException} will be thrown when there are fewer arguments than the specified minimum arity,
+   * or when there are more arguments than the specified maximum arity.
+   *
+   * <p>May only be used as a top level constraint.
    */
   public static ArgumentConstraint listOf(int min, int max, ArgumentConstraint constraint) {
     return new HomogeneousListOf(min, max, constraint);
   }
 
   /**
-   * Describes a homogeneous list of arguments without upper limit.
-   * An {@link ArityException} will be thrown when there are fewer arguments
-   * than the specified minimum arity.
-   * <p>
-   * May only be used as a top level constraint.
+   * Describes a homogeneous list of arguments without upper limit. An {@link ArityException} will
+   * be thrown when there are fewer arguments than the specified minimum arity.
+   *
+   * <p>May only be used as a top level constraint.
    */
   public static ArgumentConstraint listOf(int min, ArgumentConstraint constraint) {
     return new VariadicListOf(min, constraint);
   }
 
   /**
-   * Describes a single argument of any value. An {@link ArgumentTypeException}
-   * will be thrown when the argument is an expression.
+   * Describes a single argument of any value. An {@link ArgumentTypeException} will be thrown when
+   * the argument is an expression.
    */
   public static ArgumentConstraint anyValue() {
     return new AnyValue();
   }
 
   /**
-   * Describes a single argument of a specified value type. An {@link ArgumentTypeException}
-   * will be thrown when the argument is of the wrong type (as determined by
-   * {@link Adapter#typeOf}) or is an expression.
+   * Describes a single argument of a specified value type. An {@link ArgumentTypeException} will be
+   * thrown when the argument is of the wrong type (as determined by {@link Adapter#typeOf}) or is
+   * an expression.
    */
   public static ArgumentConstraint typeOf(JmesPathType type) {
     return new TypeOf(type);
   }
 
   /**
-   * Describes a single argument that is of one of the specified value types.
-   * An {@link ArgumentTypeException} will be thrown when the argument is not of
-   * one of the specified types (as determined by {@link Adapter#typeOf})
-   * or is an expression.
+   * Describes a single argument that is of one of the specified value types. An {@link
+   * ArgumentTypeException} will be thrown when the argument is not of one of the specified types
+   * (as determined by {@link Adapter#typeOf}) or is an expression.
    */
   public static ArgumentConstraint typeOf(JmesPathType... types) {
     return new TypeOfEither(types);
   }
 
   /**
-   * Describes a single argument that is an array. Each element in the array
-   * will be checked against the specified constraint. An {@link ArgumentTypeException}
-   * is thrown when the argument does not represent an array value.
+   * Describes a single argument that is an array. Each element in the array will be checked against
+   * the specified constraint. An {@link ArgumentTypeException} is thrown when the argument does not
+   * represent an array value.
    */
   public static ArgumentConstraint arrayOf(ArgumentConstraint constraint) {
     return new ArrayOf(constraint);
   }
 
   /**
-   * Describes a single expression argument. An {@link ArgumentTypeException}
-   * will be thrown when the argument is not an expression.
+   * Describes a single expression argument. An {@link ArgumentTypeException} will be thrown when
+   * the argument is not an expression.
    */
   public static ArgumentConstraint expression() {
     return new Expression();
@@ -123,7 +121,7 @@ public final class ArgumentConstraints {
 
   private ArgumentConstraints() {}
 
-  private static abstract class BaseArgumentConstraint implements ArgumentConstraint {
+  private abstract static class BaseArgumentConstraint implements ArgumentConstraint {
     private final int minArity;
     private final int maxArity;
     private final String expectedTypeDescription;
@@ -134,7 +132,8 @@ public final class ArgumentConstraints {
       this.expectedTypeDescription = expectedTypeDescription;
     }
 
-    protected <T> Iterator<ArgumentError> checkNoRemainingArguments(Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
+    protected <T> Iterator<ArgumentError> checkNoRemainingArguments(
+        Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
       if (expectNoRemainingArguments && arguments.hasNext()) {
         return singletonIterator(ArgumentError.createArityError());
       } else {
@@ -153,7 +152,9 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    public boolean arityViolated(int n) { return n < minArity || (maxArity >= 0 && maxArity < n); }
+    public boolean arityViolated(int n) {
+      return n < minArity || (maxArity >= 0 && maxArity < n);
+    }
 
     @Override
     public String expectedType() {
@@ -178,7 +179,10 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    public <T> Iterator<ArgumentError> check(Adapter<T> runtime, Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
+    public <T> Iterator<ArgumentError> check(
+        Adapter<T> runtime,
+        Iterator<FunctionArgument<T>> arguments,
+        boolean expectNoRemainingArguments) {
       int i = 0;
       for (; i < minArity(); i++) {
         if (!arguments.hasNext()) {
@@ -221,8 +225,8 @@ public final class ArgumentConstraints {
     }
 
     /**
-     * Sums the maximum arities of the constraints, returning -1 (unbounded)
-     * when one of them is unbounded and saturating at {@link Integer#MAX_VALUE}.
+     * Sums the maximum arities of the constraints, returning -1 (unbounded) when one of them is
+     * unbounded and saturating at {@link Integer#MAX_VALUE}.
      */
     private static int calculateMaxArity(ArgumentConstraint[] subConstraints) {
       long max = 0;
@@ -236,7 +240,10 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    public <T> Iterator<ArgumentError> check(Adapter<T> runtime, Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
+    public <T> Iterator<ArgumentError> check(
+        Adapter<T> runtime,
+        Iterator<FunctionArgument<T>> arguments,
+        boolean expectNoRemainingArguments) {
       for (int i = 0; i < subConstraints.length; i++) {
         if (arguments.hasNext()) {
           Iterator<ArgumentError> error = subConstraints[i].check(runtime, arguments, false);
@@ -260,13 +267,16 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    public <T> Iterator<ArgumentError> check(Adapter<T> runtime, Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
+    public <T> Iterator<ArgumentError> check(
+        Adapter<T> runtime,
+        Iterator<FunctionArgument<T>> arguments,
+        boolean expectNoRemainingArguments) {
       int i = 0;
-      for ( ;arguments.hasNext(); ++i) {
-          Iterator<ArgumentError> error = subConstraint.check(runtime, arguments, false);
-          if (error.hasNext()) {
-            return error;
-          }
+      for (; arguments.hasNext(); ++i) {
+        Iterator<ArgumentError> error = subConstraint.check(runtime, arguments, false);
+        if (error.hasNext()) {
+          return error;
+        }
       }
       if (i < minArity()) {
         return singletonIterator(ArgumentError.createArityError());
@@ -274,17 +284,18 @@ public final class ArgumentConstraints {
         return emptyIterator();
       }
     }
-
   }
 
-
-  private static abstract class TypeCheck extends BaseArgumentConstraint {
+  private abstract static class TypeCheck extends BaseArgumentConstraint {
     public TypeCheck(String expectedType) {
       super(1, 1, expectedType);
     }
 
     @Override
-    public <T> Iterator<ArgumentError> check(Adapter<T> runtime, Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
+    public <T> Iterator<ArgumentError> check(
+        Adapter<T> runtime,
+        Iterator<FunctionArgument<T>> arguments,
+        boolean expectNoRemainingArguments) {
       if (arguments.hasNext()) {
         Iterator<ArgumentError> error = checkType(runtime, arguments.next());
         if (error.hasNext()) {
@@ -297,15 +308,16 @@ public final class ArgumentConstraints {
       }
     }
 
-    protected abstract <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument);
+    protected abstract <T> Iterator<ArgumentError> checkType(
+        Adapter<T> runtime, FunctionArgument<T> argument);
   }
 
   /**
-   * A type check whose outcome depends only on the {@link JmesPathType} of a
-   * value, which lets {@link ArrayOf} check array elements without wrapping
-   * each of them in a {@link FunctionArgument}.
+   * A type check whose outcome depends only on the {@link JmesPathType} of a value, which lets
+   * {@link ArrayOf} check array elements without wrapping each of them in a {@link
+   * FunctionArgument}.
    */
-  private static abstract class ValueTypeCheck extends TypeCheck {
+  private abstract static class ValueTypeCheck extends TypeCheck {
     public ValueTypeCheck(String expectedType) {
       super(expectedType);
     }
@@ -313,15 +325,19 @@ public final class ArgumentConstraints {
     protected abstract boolean acceptsType(JmesPathType type);
 
     @Override
-    protected <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument) {
+    protected <T> Iterator<ArgumentError> checkType(
+        Adapter<T> runtime, FunctionArgument<T> argument) {
       if (argument.isExpression()) {
-        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), EXPRESSION_TYPE));
+        return singletonIterator(
+            (ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), EXPRESSION_TYPE));
       } else {
         JmesPathType actualType = runtime.typeOf(argument.value());
         if (acceptsType(actualType)) {
           return emptyIterator();
         } else {
-          return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), actualType.toString()));
+          return singletonIterator(
+              (ArgumentError)
+                  ArgumentError.createArgumentTypeError(expectedType(), actualType.toString()));
         }
       }
     }
@@ -390,9 +406,13 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    protected <T> Iterator<ArgumentError> checkType(Adapter<T> runtime, FunctionArgument<T> argument) {
+    protected <T> Iterator<ArgumentError> checkType(
+        Adapter<T> runtime, FunctionArgument<T> argument) {
       if (!argument.isExpression()) {
-        return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(EXPRESSION_TYPE, runtime.typeOf(argument.value()).toString()));
+        return singletonIterator(
+            (ArgumentError)
+                ArgumentError.createArgumentTypeError(
+                    EXPRESSION_TYPE, runtime.typeOf(argument.value()).toString()));
       } else {
         return emptyIterator();
       }
@@ -408,11 +428,16 @@ public final class ArgumentConstraints {
     }
 
     @Override
-    public <T> Iterator<ArgumentError> check(Adapter<T> runtime, Iterator<FunctionArgument<T>> arguments, boolean expectNoRemainingArguments) {
+    public <T> Iterator<ArgumentError> check(
+        Adapter<T> runtime,
+        Iterator<FunctionArgument<T>> arguments,
+        boolean expectNoRemainingArguments) {
       if (arguments.hasNext()) {
         FunctionArgument<T> argument = arguments.next();
         if (argument.isExpression()) {
-          return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), EXPRESSION_TYPE));
+          return singletonIterator(
+              (ArgumentError)
+                  ArgumentError.createArgumentTypeError(expectedType(), EXPRESSION_TYPE));
         } else {
           T value = argument.value();
           JmesPathType type = runtime.typeOf(value);
@@ -422,7 +447,9 @@ public final class ArgumentConstraints {
               return error;
             }
           } else {
-            return singletonIterator((ArgumentError) ArgumentError.createArgumentTypeError(expectedType(), type.toString()));
+            return singletonIterator(
+                (ArgumentError)
+                    ArgumentError.createArgumentTypeError(expectedType(), type.toString()));
           }
         }
         return checkNoRemainingArguments(arguments, expectNoRemainingArguments);
@@ -460,11 +487,13 @@ public final class ArgumentConstraints {
       }
       Iterator<FunctionArgument<T>> wrappedElementsIterator = wrappedElements.iterator();
       while (wrappedElementsIterator.hasNext()) {
-        Iterator<ArgumentError> error = subConstraint.check(runtime, wrappedElementsIterator, false);
+        Iterator<ArgumentError> error =
+            subConstraint.check(runtime, wrappedElementsIterator, false);
         if (error.hasNext()) {
           ArgumentError e = error.next();
           if (e instanceof ArgumentError.ArgumentTypeError) {
-            return singletonIterator(createElementTypeError(((ArgumentError.ArgumentTypeError) e).actualType()));
+            return singletonIterator(
+                createElementTypeError(((ArgumentError.ArgumentTypeError) e).actualType()));
           } else {
             return singletonIterator(e);
           }
@@ -474,7 +503,8 @@ public final class ArgumentConstraints {
     }
 
     private ArgumentError createElementTypeError(String actualType) {
-      return ArgumentError.createArgumentTypeError(expectedType(), String.format("array containing %s", actualType));
+      return ArgumentError.createArgumentTypeError(
+          expectedType(), String.format("array containing %s", actualType));
     }
 
     private <T> ArgumentError createMixedTypesError(Adapter<T> runtime, List<T> elements) {

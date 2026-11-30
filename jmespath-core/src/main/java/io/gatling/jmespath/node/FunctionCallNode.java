@@ -7,19 +7,19 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.List;
-import java.util.ArrayList;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
 import io.gatling.jmespath.function.Function;
 import io.gatling.jmespath.function.FunctionArgument;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FunctionCallNode<T> extends Node<T> {
   private final Function implementation;
   private final List<Expression<T>> args;
 
-  public FunctionCallNode(Adapter<T> runtime, Function implementation, List<? extends Expression<T>> args) {
+  public FunctionCallNode(
+      Adapter<T> runtime, Function implementation, List<? extends Expression<T>> args) {
     super(runtime);
     this.implementation = implementation;
     this.args = new ArrayList<>(args);

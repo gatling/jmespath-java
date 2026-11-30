@@ -8,15 +8,14 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.util.NumberHelper;
+import java.util.List;
 
 /**
- * Helper base class for functions that perform operations on a single numerical
- * argument, like calculating the absolute value, rounding, etc.
+ * Helper base class for functions that perform operations on a single numerical argument, like
+ * calculating the absolute value, rounding, etc.
  */
 public abstract class MathFunction extends BaseFunction {
   public MathFunction() {
@@ -31,25 +30,23 @@ public abstract class MathFunction extends BaseFunction {
 
   /**
    * Performs the operation on the number and creates the result.
-   * <p>
-   * The default implementation calls {@link #performMathOperation(double)}
-   * and always produces a floating point number. Subclasses can override this
-   * method to produce integers, for example when the argument is an integer.
+   *
+   * <p>The default implementation calls {@link #performMathOperation(double)} and always produces a
+   * floating point number. Subclasses can override this method to produce integers, for example
+   * when the argument is an integer.
    */
   protected <T> T performMathOperation(Adapter<T> runtime, Number n) {
     return runtime.createNumber(performMathOperation(n.doubleValue()));
   }
 
   /**
-   * Creates an integer from a double that has no fractional part, or a
-   * floating point number when the value doesn't fit in a long.
+   * Creates an integer from a double that has no fractional part, or a floating point number when
+   * the value doesn't fit in a long.
    */
   protected static <T> T createIntegralNumber(Adapter<T> runtime, double d) {
     return NumberHelper.fitsInLong(d) ? runtime.createNumber((long) d) : runtime.createNumber(d);
   }
 
-  /**
-   * Subclasses implement this method.
-   */
+  /** Subclasses implement this method. */
   protected abstract double performMathOperation(double n);
 }

@@ -8,36 +8,32 @@
  */
 package io.gatling.jmespath;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
-import org.hamcrest.Matcher;
-import org.hamcrest.BaseMatcher;
-import org.hamcrest.Description;
-
-import java.io.IOException;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.Charset;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Collection;
-import java.util.Collections;
-
-import io.gatling.jmespath.RuntimeConfiguration;
-import io.gatling.jmespath.parser.ParseException;
-import io.gatling.jmespath.function.ArgumentTypeException;
-
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.both;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.both;
-import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import io.gatling.jmespath.function.ArgumentTypeException;
+import io.gatling.jmespath.parser.ParseException;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.Charset;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import org.hamcrest.BaseMatcher;
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public abstract class JmesPathRuntimeTest<T> {
   private final Adapter<T> runtime = createRuntime(RuntimeConfiguration.defaultConfiguration());
@@ -45,12 +41,17 @@ public abstract class JmesPathRuntimeTest<T> {
   protected T contact;
   protected T cloudtrail;
 
-  protected Adapter<T> runtime() { return runtime; }
+  protected Adapter<T> runtime() {
+    return runtime;
+  }
 
   protected abstract Adapter<T> createRuntime(RuntimeConfiguration configuration);
 
   protected T loadExample(String path) {
-    try (BufferedReader reader = new BufferedReader(new InputStreamReader(JmesPathRuntimeTest.class.getResourceAsStream(path), Charset.forName("UTF-8")))) {
+    try (BufferedReader reader =
+        new BufferedReader(
+            new InputStreamReader(
+                JmesPathRuntimeTest.class.getResourceAsStream(path), Charset.forName("UTF-8")))) {
       StringBuilder buffer = new StringBuilder();
       String line;
       while ((line = reader.readLine()) != null) {
@@ -94,7 +95,8 @@ public abstract class JmesPathRuntimeTest<T> {
       public boolean matches(final Object n) {
         T actual = (T) n;
         T expected = runtime().createNumber(e.doubleValue());
-        return runtime().typeOf(actual) == JmesPathType.NUMBER && runtime().compare(actual, expected) == 0;
+        return runtime().typeOf(actual) == JmesPathType.NUMBER
+            && runtime().compare(actual, expected) == 0;
       }
 
       @Override
@@ -256,7 +258,6 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(result, is(parse("[[\"i-ebeaf9e2\"],[\"i-2e9faebe\"]]")));
   }
 
-
   @Test
   public void pipeStopsNestedProjections() {
     T result = search("Records[*].*.*.* | [2][0][0][] | [0].creationDate", cloudtrail);
@@ -311,7 +312,16 @@ public abstract class JmesPathRuntimeTest<T> {
   @Test
   public void flattenObject() {
     T result = search("Records[0].userIdentity.*", cloudtrail);
-    assertThat(result, is(jsonArrayOfStrings("IAMUser", "EX_PRINCIPAL_ID", "arn:aws:iam::123456789012:user/Alice", "EXAMPLE_KEY_ID_ALICE", "123456789012", "Alice")));
+    assertThat(
+        result,
+        is(
+            jsonArrayOfStrings(
+                "IAMUser",
+                "EX_PRINCIPAL_ID",
+                "arn:aws:iam::123456789012:user/Alice",
+                "EXAMPLE_KEY_ID_ALICE",
+                "123456789012",
+                "Alice")));
   }
 
   @Test
@@ -357,7 +367,14 @@ public abstract class JmesPathRuntimeTest<T> {
   @Test
   public void negativeStopSlice() {
     T result = search("Records[0].userIdentity.* | [:-2]", cloudtrail);
-    assertThat(result, is(jsonArrayOfStrings("IAMUser", "EX_PRINCIPAL_ID", "arn:aws:iam::123456789012:user/Alice", "EXAMPLE_KEY_ID_ALICE")));
+    assertThat(
+        result,
+        is(
+            jsonArrayOfStrings(
+                "IAMUser",
+                "EX_PRINCIPAL_ID",
+                "arn:aws:iam::123456789012:user/Alice",
+                "EXAMPLE_KEY_ID_ALICE")));
   }
 
   @Test
@@ -409,7 +426,9 @@ public abstract class JmesPathRuntimeTest<T> {
   @Test
   public void currentNodeReturnsInput() {
     T result = search("@", cloudtrail);
-    assertThat(runtime().toList(runtime().getProperty(result, runtime().createString("Records"))), hasSize(3));
+    assertThat(
+        runtime().toList(runtime().getProperty(result, runtime().createString("Records"))),
+        hasSize(3));
   }
 
   @Test
@@ -420,7 +439,8 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void andReturnsSecondOperandWhenFirstIsTruthy() {
-    T result = search("Records[0].userIdentity.userName && Records[1].userIdentity.userName", cloudtrail);
+    T result =
+        search("Records[0].userIdentity.userName && Records[1].userIdentity.userName", cloudtrail);
     assertThat(result, is(jsonString("Bob")));
   }
 
@@ -432,13 +452,17 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void aLongChainOfAnds() {
-    T result = search("@ && Records[2] && Records[2].responseElements && Records[2].responseElements.keyName", cloudtrail);
+    T result =
+        search(
+            "@ && Records[2] && Records[2].responseElements && Records[2].responseElements.keyName",
+            cloudtrail);
     assertThat(result, is(jsonString("mykeypair")));
   }
 
   @Test
   public void orReturnsFirstOperandWhenItIsTruthy() {
-    T result = search("Records[0].userIdentity.userName || Records[1].userIdentity.userName", cloudtrail);
+    T result =
+        search("Records[0].userIdentity.userName || Records[1].userIdentity.userName", cloudtrail);
     assertThat(result, is(jsonString("Alice")));
   }
 
@@ -450,7 +474,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void aLongChainOfOrs() {
-    T result = search("'' || Records[3] || Records[2].foobar || Records[2].responseElements.keyName", cloudtrail);
+    T result =
+        search(
+            "'' || Records[3] || Records[2].foobar || Records[2].responseElements.keyName",
+            cloudtrail);
     assertThat(result, is(jsonString("mykeypair")));
   }
 
@@ -463,7 +490,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void selectionWithBooleanProperty() {
-    T result = search("Records[*] | [?userIdentity.sessionContext.attributes.mfaAuthenticated].eventTime", cloudtrail);
+    T result =
+        search(
+            "Records[*] | [?userIdentity.sessionContext.attributes.mfaAuthenticated].eventTime",
+            cloudtrail);
     assertThat(result, is(jsonArrayOfStrings("2014-03-06T17:10:34Z")));
   }
 
@@ -486,7 +516,9 @@ public abstract class JmesPathRuntimeTest<T> {
     List<T> elements = runtime().toList(result);
     assertThat(runtime().typeOf(result), is(JmesPathType.ARRAY));
     assertThat(elements, hasSize(1));
-    assertThat(runtime().getProperty(elements.get(0), runtime().createString("keyName")), is(jsonString("mykeypair")));
+    assertThat(
+        runtime().getProperty(elements.get(0), runtime().createString("keyName")),
+        is(jsonString("mykeypair")));
   }
 
   @Test
@@ -504,139 +536,200 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void selectionWithComplexTest() {
-    T result = search("Records[*] | [?userIdentity.userName == 'Bob' || responseElements.instancesSet.items[0].instanceId == 'i-ebeaf9e2'].userIdentity.userName", cloudtrail);
+    T result =
+        search(
+            "Records[*] | [?userIdentity.userName == 'Bob' || responseElements.instancesSet.items[0].instanceId == 'i-ebeaf9e2'].userIdentity.userName",
+            cloudtrail);
     assertThat(result, is(jsonArrayOfStrings("Alice", "Bob")));
   }
 
   @Test
   public void compareEqualityWhenEqualProducesTrue() {
-    T result = search("Records[0].userIdentity.userName == Records[2].userIdentity.userName", cloudtrail);
+    T result =
+        search("Records[0].userIdentity.userName == Records[2].userIdentity.userName", cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareEqualityWhenNotEqualProducesFalse() {
-    T result = search("Records[0].userIdentity.userName == Records[1].userIdentity.userName", cloudtrail);
+    T result =
+        search("Records[0].userIdentity.userName == Records[1].userIdentity.userName", cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNonEqualityWhenEqualProducesFalse() {
-    T result = search("Records[0].userIdentity.userName != Records[2].userIdentity.userName", cloudtrail);
+    T result =
+        search("Records[0].userIdentity.userName != Records[2].userIdentity.userName", cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNonEqualityWhenNotEqualProducesTrue() {
-    T result = search("Records[0].userIdentity.userName != Records[1].userIdentity.userName", cloudtrail);
+    T result =
+        search("Records[0].userIdentity.userName != Records[1].userIdentity.userName", cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersEqWhenEq() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code == currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code == currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersEqWhenNotEq() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code == previousState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code == previousState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNumbersNotEqWhenEq() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code != currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code != currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNumbersNotEqWhenNotEq() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code != previousState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code != previousState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersGtWhenGt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code > previousState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code > previousState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersGtWhenLt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState.code > currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState.code > currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNumbersGteWhenGt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code >= previousState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code >= previousState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersGteWhenEq() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code >= currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code >= currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersGteWhenLt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState.code >= currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState.code >= currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNumbersLtWhenGt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code < previousState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code < previousState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNumbersLtWhenLt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState.code < currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState.code < currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersLteWhenGt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code <= previousState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code <= previousState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(false)));
   }
 
   @Test
   public void compareNumbersLteWhenEq() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | currentState.code <= currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | currentState.code <= currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareNumbersLteWhenLt() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState.code <= currentState.code", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState.code <= currentState.code",
+            cloudtrail);
     assertThat(result, is(jsonBoolean(true)));
   }
 
   @Test
   public void compareGtWithNonNumberProducesNull() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState > currentState", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState > currentState",
+            cloudtrail);
     assertThat(result, is(jsonNull()));
   }
 
   @Test
   public void compareGteWithNonNumberProducesNull() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState >= currentState", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState >= currentState",
+            cloudtrail);
     assertThat(result, is(jsonNull()));
   }
 
   @Test
   public void compareLtWithNonNumberProducesNull() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState < currentState", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState < currentState",
+            cloudtrail);
     assertThat(result, is(jsonNull()));
   }
 
   @Test
   public void compareLteWithNonNumberProducesNull() {
-    T result = search("Records[1].responseElements.instancesSet.items[0] | previousState <= currentState", cloudtrail);
+    T result =
+        search(
+            "Records[1].responseElements.instancesSet.items[0] | previousState <= currentState",
+            cloudtrail);
     assertThat(result, is(jsonNull()));
   }
 
@@ -666,7 +759,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void createObject() {
-    T result = search("{userNames: Records[*].userIdentity.userName, keyName: Records[2].responseElements.keyName}", cloudtrail);
+    T result =
+        search(
+            "{userNames: Records[*].userIdentity.userName, keyName: Records[2].responseElements.keyName}",
+            cloudtrail);
     T userNames = runtime().getProperty(result, runtime().createString("userNames"));
     T keyName = runtime().getProperty(result, runtime().createString("keyName"));
     assertThat(userNames, is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
@@ -675,7 +771,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void createObjectInPipe() {
-    T result = search("Records[*].userIdentity | {userNames: [*].userName, anyUsedMfa: ([?sessionContext.attributes.mfaAuthenticated] | !!@)}", cloudtrail);
+    T result =
+        search(
+            "Records[*].userIdentity | {userNames: [*].userName, anyUsedMfa: ([?sessionContext.attributes.mfaAuthenticated] | !!@)}",
+            cloudtrail);
     T userNames = runtime().getProperty(result, runtime().createString("userNames"));
     T anyUsedMfa = runtime().getProperty(result, runtime().createString("anyUsedMfa"));
     assertThat(userNames, is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
@@ -684,17 +783,28 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void createObjectInProjection() {
-    T result = search("Records[*].userIdentity.{userName: userName, usedMfa: sessionContext.attributes.mfaAuthenticated}", cloudtrail);
+    T result =
+        search(
+            "Records[*].userIdentity.{userName: userName, usedMfa: sessionContext.attributes.mfaAuthenticated}",
+            cloudtrail);
     List<T> elements = runtime().toList(result);
-    assertThat(runtime().getProperty(elements.get(0), runtime().createString("usedMfa")), is(jsonNull()));
-    assertThat(runtime().getProperty(elements.get(1), runtime().createString("usedMfa")), is(jsonNull()));
-    assertThat(runtime().getProperty(elements.get(2), runtime().createString("usedMfa")), is(jsonBoolean(true)));
+    assertThat(
+        runtime().getProperty(elements.get(0), runtime().createString("usedMfa")), is(jsonNull()));
+    assertThat(
+        runtime().getProperty(elements.get(1), runtime().createString("usedMfa")), is(jsonNull()));
+    assertThat(
+        runtime().getProperty(elements.get(2), runtime().createString("usedMfa")),
+        is(jsonBoolean(true)));
   }
 
   @Test
   public void nestedCreateObject() {
     T result = search("Records[*].userIdentity | {users: {names: [*].userName}}", cloudtrail);
-    T names = runtime().getProperty(runtime().getProperty(result, runtime().createString("users")), runtime().createString("names"));
+    T names =
+        runtime()
+            .getProperty(
+                runtime().getProperty(result, runtime().createString("users")),
+                runtime().createString("names"));
     assertThat(names, is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
   }
 
@@ -706,7 +816,9 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void createArray() {
-    T result = search("[Records[*].userIdentity.userName, Records[2].responseElements.keyName]", cloudtrail);
+    T result =
+        search(
+            "[Records[*].userIdentity.userName, Records[2].responseElements.keyName]", cloudtrail);
     List<T> elements = runtime().toList(result);
     assertThat(elements.get(0), is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
     assertThat(elements.get(1), is(jsonString("mykeypair")));
@@ -714,7 +826,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void createArrayInPipe() {
-    T result = search("Records[*].userIdentity | [[*].userName, ([?sessionContext.attributes.mfaAuthenticated] | !!@)]", cloudtrail);
+    T result =
+        search(
+            "Records[*].userIdentity | [[*].userName, ([?sessionContext.attributes.mfaAuthenticated] | !!@)]",
+            cloudtrail);
     List<T> elements = runtime().toList(result);
     assertThat(elements.get(0), is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
     assertThat(elements.get(1), is(jsonBoolean(true)));
@@ -722,7 +837,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void createArrayInProjection() {
-    T result = search("Records[*].userIdentity.[userName, sessionContext.attributes.mfaAuthenticated]", cloudtrail);
+    T result =
+        search(
+            "Records[*].userIdentity.[userName, sessionContext.attributes.mfaAuthenticated]",
+            cloudtrail);
     List<T> elements = runtime().toList(result);
     assertThat(runtime().toList(elements.get(0)).get(1), is(jsonNull()));
     assertThat(runtime().toList(elements.get(1)).get(1), is(jsonNull()));
@@ -734,7 +852,8 @@ public abstract class JmesPathRuntimeTest<T> {
     T result = search("Records[*].userIdentity | [[*].type, [[*].userName]]", cloudtrail);
     List<T> elements = runtime().toList(result);
     assertThat(elements.get(0), is(jsonArrayOfStrings("IAMUser", "IAMUser", "IAMUser")));
-    assertThat(runtime().toList(elements.get(1)).get(0), is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
+    assertThat(
+        runtime().toList(elements.get(1)).get(0), is(jsonArrayOfStrings("Alice", "Bob", "Alice")));
   }
 
   @Test
@@ -793,7 +912,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void jsonLiteralInComparison() {
-    T result = search("Records[?requestParameters == `{\"keyName\":\"mykeypair\"}`].sourceIPAddress", cloudtrail);
+    T result =
+        search(
+            "Records[?requestParameters == `{\"keyName\":\"mykeypair\"}`].sourceIPAddress",
+            cloudtrail);
     assertThat(result, is(jsonArrayOfStrings("72.21.198.64")));
   }
 
@@ -871,7 +993,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void callVariadicFunction() {
-    T result = search("not_null(Records[0].requestParameters.keyName, Records[1].requestParameters.keyName, Records[2].requestParameters.keyName)", cloudtrail);
+    T result =
+        search(
+            "not_null(Records[0].requestParameters.keyName, Records[1].requestParameters.keyName, Records[2].requestParameters.keyName)",
+            cloudtrail);
     assertThat(result, is(jsonString("mykeypair")));
   }
 
@@ -891,7 +1016,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("type()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 0)"));
     }
   }
 
@@ -901,22 +1027,29 @@ public abstract class JmesPathRuntimeTest<T> {
       search("type(@, @, @)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 3)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 3)"));
     }
   }
 
   @Test
   public void withSilentTypeErrorsTheWrongTypeOfArgumentMakesFunctionsReturnNull() {
-    Adapter<T> rt = createRuntime(RuntimeConfiguration.builder().withSilentTypeErrors(true).build());
+    Adapter<T> rt =
+        createRuntime(RuntimeConfiguration.builder().withSilentTypeErrors(true).build());
     T result = rt.compile("abs('foo')").search(parse("{}"));
     assertThat(result, is(jsonNull()));
   }
 
   @Test
   public void withSilentTypeErrorsTheWrongTypeOfArgumentMakesHigherOrderFunctionsReturnNull() {
-    Adapter<T> rt = createRuntime(RuntimeConfiguration.builder().withSilentTypeErrors(true).build());
-    T result1 = rt.compile("sort_by(@, &foo)").search(parse("[{\"foo\": 3}, {\"foo\": \"bar\"}, {\"foo\": 1}]"));
-    T result2 = rt.compile("min_by(@, &foo)").search(parse("[{\"foo\": 3}, {\"foo\": \"bar\"}, {\"foo\": 1}]"));
+    Adapter<T> rt =
+        createRuntime(RuntimeConfiguration.builder().withSilentTypeErrors(true).build());
+    T result1 =
+        rt.compile("sort_by(@, &foo)")
+            .search(parse("[{\"foo\": 3}, {\"foo\": \"bar\"}, {\"foo\": 1}]"));
+    T result2 =
+        rt.compile("min_by(@, &foo)")
+            .search(parse("[{\"foo\": 3}, {\"foo\": \"bar\"}, {\"foo\": 1}]"));
     assertThat(result1, is(jsonNull()));
     assertThat(result2, is(jsonNull()));
   }
@@ -945,7 +1078,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("abs(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"abs\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"abs\" (expected 1 but was 2)"));
     }
   }
 
@@ -987,7 +1121,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("avg(`[]`, `[]`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"avg\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"avg\" (expected 1 but was 2)"));
     }
   }
 
@@ -1009,7 +1144,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void containsComparesDeeply() {
-    T result = search("contains(@, `[\"bar\", {\"baz\": 42}]`)", parse("[1, 2, 3, \"foo\", [\"bar\", {\"baz\": 42}]]"));
+    T result =
+        search(
+            "contains(@, `[\"bar\", {\"baz\": 42}]`)",
+            parse("[1, 2, 3, \"foo\", [\"bar\", {\"baz\": 42}]]"));
     assertThat(result, is(jsonBoolean(true)));
   }
 
@@ -1041,7 +1179,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("contains('foo')", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"contains\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"contains\" (expected 2 but was 1)"));
     }
   }
 
@@ -1051,7 +1191,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("contains('foo', 'bar', 'baz')", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"contains\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"contains\" (expected 2 but was 3)"));
     }
   }
 
@@ -1099,7 +1241,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("ceil(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"ceil\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"ceil\" (expected 1 but was 2)"));
     }
   }
 
@@ -1151,7 +1294,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("ends_with('foo')", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"ends_with\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"ends_with\" (expected 2 but was 1)"));
     }
   }
 
@@ -1161,7 +1306,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("ends_with('foo', 'bar', @)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"ends_with\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"ends_with\" (expected 2 but was 3)"));
     }
   }
 
@@ -1209,7 +1356,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("floor(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"floor\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"floor\" (expected 1 but was 2)"));
     }
   }
 
@@ -1253,7 +1402,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("join('|', @)", parse("[\"foo\", 3, \"bar\", \"baz\"]"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of string but was array containing string and number"));
+      assertThat(
+          ate.getMessage(),
+          containsString("expected array of string but was array containing string and number"));
     }
   }
 
@@ -1263,7 +1414,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("join('|')", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"join\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"join\" (expected 2 but was 1)"));
     }
   }
 
@@ -1273,7 +1425,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("join('|', @, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"join\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"join\" (expected 2 but was 3)"));
     }
   }
 
@@ -1332,7 +1485,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("keys(@, @)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"keys\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"keys\" (expected 1 but was 2)"));
     }
   }
 
@@ -1382,7 +1536,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("length(@)", parse("3"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected string, array or object but was number"));
+      assertThat(
+          ate.getMessage(), containsString("expected string, array or object but was number"));
     }
   }
 
@@ -1392,7 +1547,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("length(&foo)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected string, array or object but was expression"));
+      assertThat(
+          ate.getMessage(), containsString("expected string, array or object but was expression"));
     }
   }
 
@@ -1402,7 +1558,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("length()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"length\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"length\" (expected 1 but was 0)"));
     }
   }
 
@@ -1412,7 +1570,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("length(@, @)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"length\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"length\" (expected 1 but was 2)"));
     }
   }
 
@@ -1482,7 +1642,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("map(&foo.bar)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"map\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"map\" (expected 2 but was 1)"));
     }
   }
 
@@ -1492,7 +1653,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("map(&foo.bar, @, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"map\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"map\" (expected 2 but was 3)"));
     }
   }
 
@@ -1520,7 +1682,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("max('foo')", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was string"));
+      assertThat(
+          ate.getMessage(), containsString("expected array of number or string but was string"));
     }
   }
 
@@ -1530,7 +1693,10 @@ public abstract class JmesPathRuntimeTest<T> {
       search("max(`[\"foo\", 1]`)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was array containing string and number"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "expected array of number or string but was array containing string and number"));
     }
   }
 
@@ -1540,7 +1706,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("max(`[]`, `[]`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"max\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"max\" (expected 1 but was 2)"));
     }
   }
 
@@ -1550,7 +1717,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("max(&foo)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was expression"));
+      assertThat(
+          ate.getMessage(),
+          containsString("expected array of number or string but was expression"));
     }
   }
 
@@ -1628,7 +1797,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("max_by(@)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"max_by\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"max_by\" (expected 2 but was 1)"));
     }
   }
 
@@ -1638,13 +1809,16 @@ public abstract class JmesPathRuntimeTest<T> {
       search("max_by(@, &foo, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"max_by\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"max_by\" (expected 2 but was 3)"));
     }
   }
 
   @Test
   public void mergeMergesObjects() {
-    T result = search("merge(foo, bar)", parse("{\"foo\": {\"a\": 1, \"b\": 1}, \"bar\": {\"b\": 2}}"));
+    T result =
+        search("merge(foo, bar)", parse("{\"foo\": {\"a\": 1, \"b\": 1}, \"bar\": {\"b\": 2}}"));
     assertThat(result, is(parse("{\"a\": 1, \"b\": 2}")));
   }
 
@@ -1656,7 +1830,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void mergeDoesNotMutate() {
-    T result = search("merge(foo, bar) && foo", parse("{\"foo\": {\"a\": 1, \"b\": 1}, \"bar\": {\"b\": 2}}"));
+    T result =
+        search(
+            "merge(foo, bar) && foo",
+            parse("{\"foo\": {\"a\": 1, \"b\": 1}, \"bar\": {\"b\": 2}}"));
     assertThat(result, is(parse("{\"a\": 1, \"b\": 1}")));
   }
 
@@ -1686,7 +1863,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("merge()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"merge\" (expected at least 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"merge\" (expected at least 1 but was 0)"));
     }
   }
 
@@ -1724,7 +1903,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("min('foo')", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was string"));
+      assertThat(
+          ate.getMessage(), containsString("expected array of number or string but was string"));
     }
   }
 
@@ -1734,7 +1914,10 @@ public abstract class JmesPathRuntimeTest<T> {
       search("min(`[\"foo\", 1]`)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was array containing string and number"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "expected array of number or string but was array containing string and number"));
     }
   }
 
@@ -1744,7 +1927,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("min(`[]`, `[]`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"min\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"min\" (expected 1 but was 2)"));
     }
   }
 
@@ -1754,7 +1938,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("min(&foo)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was expression"));
+      assertThat(
+          ate.getMessage(),
+          containsString("expected array of number or string but was expression"));
     }
   }
 
@@ -1832,7 +2018,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("min_by(@)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"min_by\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"min_by\" (expected 2 but was 1)"));
     }
   }
 
@@ -1842,7 +2030,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("min_by(@, &foo, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"min_by\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"min_by\" (expected 2 but was 3)"));
     }
   }
 
@@ -1864,7 +2054,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("not_null()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"not_null\" (expected at least 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"not_null\" (expected at least 1 but was 0)"));
     }
   }
 
@@ -1918,7 +2110,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("reverse()", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"reverse\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"reverse\" (expected 1 but was 0)"));
     }
   }
 
@@ -1928,7 +2122,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("reverse(@, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"reverse\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"reverse\" (expected 1 but was 2)"));
     }
   }
 
@@ -1981,7 +2177,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort()", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"sort\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"sort\" (expected 1 but was 0)"));
     }
   }
 
@@ -1991,7 +2188,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort(@, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"sort\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"sort\" (expected 1 but was 2)"));
     }
   }
 
@@ -2001,7 +2199,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort(@)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was object"));
+      assertThat(
+          ate.getMessage(), containsString("expected array of number or string but was object"));
     }
   }
 
@@ -2011,7 +2210,10 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort(@)", parse("[1, \"foo\"]"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was array containing number and string"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "expected array of number or string but was array containing number and string"));
     }
   }
 
@@ -2021,7 +2223,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort(&foo)", parse("{}"));
       fail("Expected ArgumentTypeException to have been thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("expected array of number or string but was expression"));
+      assertThat(
+          ate.getMessage(),
+          containsString("expected array of number or string but was expression"));
     }
   }
 
@@ -2033,19 +2237,26 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void sortBySortsTheInputBasedOnNumbersReturnedByAnExpression() {
-    T result = search("sort_by(@, &foo)[*].foo", parse("[{\"foo\": 3}, {\"foo\": -6}, {\"foo\": 1}]"));
+    T result =
+        search("sort_by(@, &foo)[*].foo", parse("[{\"foo\": 3}, {\"foo\": -6}, {\"foo\": 1}]"));
     assertThat(result, is(parse("[-6, 1, 3]")));
   }
 
   @Test
   public void sortByHandlesDuplicates() {
-    T result = search("sort_by(@, &foo)[*].foo", parse("[{\"foo\": 3}, {\"foo\": -6}, {\"foo\": -6}, {\"foo\": 1}]"));
+    T result =
+        search(
+            "sort_by(@, &foo)[*].foo",
+            parse("[{\"foo\": 3}, {\"foo\": -6}, {\"foo\": -6}, {\"foo\": 1}]"));
     assertThat(result, is(parse("[-6, -6, 1, 3]")));
   }
 
   @Test
   public void sortBySortsIsStable() {
-    T result = search("sort_by(@, &foo)[*].x", parse("[{\"foo\": 3, \"x\": 3}, {\"foo\": 3, \"x\": 1}, {\"foo\": 1}]"));
+    T result =
+        search(
+            "sort_by(@, &foo)[*].x",
+            parse("[{\"foo\": 3, \"x\": 3}, {\"foo\": 3, \"x\": 1}, {\"foo\": 1}]"));
     assertThat(result, is(parse("[3, 1]")));
   }
 
@@ -2111,7 +2322,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort_by(@)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"sort_by\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"sort_by\" (expected 2 but was 1)"));
     }
   }
 
@@ -2121,7 +2334,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sort_by(@, &foo, @)", parse("[]"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"sort_by\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"sort_by\" (expected 2 but was 3)"));
     }
   }
 
@@ -2162,7 +2377,9 @@ public abstract class JmesPathRuntimeTest<T> {
     try {
       search("starts_with('foo')", parse("{}"));
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"starts_with\" (expected 2 but was 1)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"starts_with\" (expected 2 but was 1)"));
     }
   }
 
@@ -2171,7 +2388,9 @@ public abstract class JmesPathRuntimeTest<T> {
     try {
       search("starts_with('foo', 'bar', @)", parse("{}"));
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"starts_with\" (expected 2 but was 3)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"starts_with\" (expected 2 but was 3)"));
     }
   }
 
@@ -2221,7 +2440,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("sum(`[]`, `[]`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"sum\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"sum\" (expected 1 but was 2)"));
     }
   }
 
@@ -2253,7 +2473,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("to_array()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"to_array\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"to_array\" (expected 1 but was 0)"));
     }
   }
 
@@ -2263,7 +2485,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("to_array(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"to_array\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"to_array\" (expected 1 but was 2)"));
     }
   }
 
@@ -2281,7 +2505,9 @@ public abstract class JmesPathRuntimeTest<T> {
   public void toStringReturnsTheJsonEncodingOfTheArgument() {
     T input = parse("{\"foo\": [1, 2, [\"bar\"], false], \"bar\": null}");
     T result = search("to_string(@)", input);
-    assertThat(runtime().toString(result), both(containsString("\"foo\"")).and(is(runtime().toString(input))));
+    assertThat(
+        runtime().toString(result),
+        both(containsString("\"foo\"")).and(is(runtime().toString(input))));
   }
 
   @Test
@@ -2292,13 +2518,23 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void toStringEncodesNewlinesTabsEtc1() {
-    T result = search("to_string(@)", runtime().createArray(Arrays.asList(runtime().createString("\"Hello\"\nwo\r\\ld\t"))));
+    T result =
+        search(
+            "to_string(@)",
+            runtime().createArray(Arrays.asList(runtime().createString("\"Hello\"\nwo\r\\ld\t"))));
     assertThat(runtime().toString(result), is("[\"\\\"Hello\\\"\\nwo\\r\\\\ld\\t\"]"));
   }
 
   @Test
   public void toStringEncodesNewlinesTabsEtc2() {
-    T result = search("to_string(@)", runtime().createObject(Collections.singletonMap(runtime().createString("\"Hello\"\nwo\r\\ld\t"), runtime().createString("\n\r"))));
+    T result =
+        search(
+            "to_string(@)",
+            runtime()
+                .createObject(
+                    Collections.singletonMap(
+                        runtime().createString("\"Hello\"\nwo\r\\ld\t"),
+                        runtime().createString("\n\r"))));
     assertThat(runtime().toString(result), is("{\"\\\"Hello\\\"\\nwo\\r\\\\ld\\t\":\"\\n\\r\"}"));
   }
 
@@ -2314,7 +2550,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("to_string()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"to_string\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"to_string\" (expected 1 but was 0)"));
     }
   }
 
@@ -2324,7 +2562,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("to_string(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"to_string\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"to_string\" (expected 1 but was 2)"));
     }
   }
 
@@ -2392,7 +2632,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("to_number()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"to_number\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"to_number\" (expected 1 but was 0)"));
     }
   }
 
@@ -2402,7 +2644,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("to_number(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"to_number\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"to_number\" (expected 1 but was 2)"));
     }
   }
 
@@ -2432,7 +2676,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("type()", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 0)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 0)"));
     }
   }
 
@@ -2442,7 +2687,8 @@ public abstract class JmesPathRuntimeTest<T> {
       search("type(`1`, `2`)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(), containsString("invalid arity calling \"type\" (expected 1 but was 2)"));
     }
   }
 
@@ -2484,7 +2730,9 @@ public abstract class JmesPathRuntimeTest<T> {
       search("values(@, @)", parse("{}"));
       fail("Expected ParseException to have been thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"values\" (expected 1 but was 2)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"values\" (expected 1 but was 2)"));
     }
   }
 
@@ -2564,7 +2812,9 @@ public abstract class JmesPathRuntimeTest<T> {
   @Test
   public void compareReturnsNonZeroWhenTwoObjectsAreNotEqual() {
     int result1 = runtime().compare(parse("{\"one\":1}"), parse("{\"one\":1,\"two\":2}"));
-    int result2 = runtime().compare(parse("{\"one\":1,\"two\":2,\"three\":3}"), parse("{\"one\":1,\"two\":2}"));
+    int result2 =
+        runtime()
+            .compare(parse("{\"one\":1,\"two\":2,\"three\":3}"), parse("{\"one\":1,\"two\":2}"));
     assertThat(result1, is(not(0)));
     assertThat(result2, is(not(0)));
   }
@@ -2641,7 +2891,22 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void toNumberReturnsNullForStringsThatAreNotJsonNumbers() {
-    String[] invalid = {"1d", "1f", "NaN", "Infinity", "-Infinity", " 2 ", "+1", "0x10", "01", "1.", ".5", "1e", "1e999", ""};
+    String[] invalid = {
+      "1d",
+      "1f",
+      "NaN",
+      "Infinity",
+      "-Infinity",
+      " 2 ",
+      "+1",
+      "0x10",
+      "01",
+      "1.",
+      ".5",
+      "1e",
+      "1e999",
+      ""
+    };
     for (String str : invalid) {
       T result = search(String.format("to_number('%s')", str), parse("{}"));
       assertThat(String.format("to_number('%s')", str), result, is(jsonNull()));
@@ -2656,7 +2921,10 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void compareReturnsZeroWhenObjectsHaveTheSameEntriesInADifferentOrder() {
-    int result = runtime().compare(parse("{\"a\":1,\"b\":{\"c\":[1,2]}}"), parse("{\"b\":{\"c\":[1,2]},\"a\":1}"));
+    int result =
+        runtime()
+            .compare(
+                parse("{\"a\":1,\"b\":{\"c\":[1,2]}}"), parse("{\"b\":{\"c\":[1,2]},\"a\":1}"));
     assertThat(result, is(0));
   }
 
@@ -2670,7 +2938,9 @@ public abstract class JmesPathRuntimeTest<T> {
   public void absOfAnIntegerIsAnInteger() {
     assertThat(search("to_string(abs(`-3`))", parse("{}")), is(jsonString("3")));
     assertThat(search("abs(`-1.5`)", parse("{}")), is(jsonNumber(1.5)));
-    assertThat(search("abs(`-9223372036854775808`)", parse("{}")), is(jsonNumber(9.223372036854775808E18)));
+    assertThat(
+        search("abs(`-9223372036854775808`)", parse("{}")),
+        is(jsonNumber(9.223372036854775808E18)));
   }
 
   @Test
@@ -2705,7 +2975,9 @@ public abstract class JmesPathRuntimeTest<T> {
 
   @Test
   public void sumFallsBackToFloatsWhenTheSumOverflowsALong() {
-    assertThat(search("sum(@)", parse("[9223372036854775807, 1]")), is(jsonNumber(9.223372036854775808E18)));
+    assertThat(
+        search("sum(@)", parse("[9223372036854775807, 1]")),
+        is(jsonNumber(9.223372036854775808E18)));
   }
 
   @Test

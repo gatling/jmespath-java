@@ -7,18 +7,16 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-import java.util.ArrayList;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MapFunction extends BaseFunction {
   public MapFunction() {
     super(
-      ArgumentConstraints.expression(),
-      ArgumentConstraints.arrayOf(ArgumentConstraints.anyValue())
-    );
+        ArgumentConstraints.expression(),
+        ArgumentConstraints.arrayOf(ArgumentConstraints.anyValue()));
   }
 
   @Override

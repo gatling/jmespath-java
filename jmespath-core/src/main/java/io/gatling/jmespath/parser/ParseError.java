@@ -16,7 +16,11 @@ public class ParseError {
     this.position = position;
   }
 
-  public String message() { return message; }
+  public String message() {
+    return message;
+  }
 
-  public int position() { return position; }
+  public int position() {
+    return position;
+  }
 }

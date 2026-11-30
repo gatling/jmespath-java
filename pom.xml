@@ -143,6 +143,21 @@
         <version>${spotless-maven-plugin.version}</version>
         <configuration>
           <!--
+            The license header formats and the Java format apply to the same files, but share one
+            up-to-date index: the header formats would mark files as clean before google-java-format
+            gets to see them.
+          -->
+          <upToDateChecking>
+            <enabled>false</enabled>
+          </upToDateChecking>
+          <java>
+            <includes>
+              <include>src/main/java/**/*.java</include>
+              <include>src/test/java/**/*.java</include>
+            </includes>
+            <googleJavaFormat/>
+          </java>
+          <!--
             License headers. Every source file keeps the original BSD license and Burt's copyright.
             Files that Gatling created or modified (beyond the io.burt to io.gatling package rename and
             reformatting) also carry GatlingCorp's copyright: that's the default. The files below are

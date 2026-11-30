@@ -7,9 +7,8 @@
  */
 package io.gatling.jmespath.parser;
 
-import java.util.Iterator;
-
 import io.gatling.jmespath.JmesPathException;
+import java.util.Iterator;
 
 @SuppressWarnings("serial")
 public class ParseException extends JmesPathException implements Iterable<ParseError> {
@@ -30,5 +29,7 @@ public class ParseException extends JmesPathException implements Iterable<ParseE
   }
 
   @Override
-  public Iterator<ParseError> iterator() { return errors.iterator(); }
+  public Iterator<ParseError> iterator() {
+    return errors.iterator();
+  }
 }

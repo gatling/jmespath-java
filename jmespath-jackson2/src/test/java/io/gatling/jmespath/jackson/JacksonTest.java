@@ -8,30 +8,32 @@
  */
 package io.gatling.jmespath.jackson;
 
-import org.junit.jupiter.api.Test;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.BinaryNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.POJONode;
-
-import io.gatling.jmespath.Expression;
-import io.gatling.jmespath.JmesPathType;
-import io.gatling.jmespath.JmesPathRuntimeTest;
-import io.gatling.jmespath.RuntimeConfiguration;
 import io.gatling.jmespath.Adapter;
-
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
+import io.gatling.jmespath.Expression;
+import io.gatling.jmespath.JmesPathRuntimeTest;
+import io.gatling.jmespath.JmesPathType;
+import io.gatling.jmespath.RuntimeConfiguration;
+import org.junit.jupiter.api.Test;
 
 public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
   @Override
-  protected Adapter<JsonNode> createRuntime(RuntimeConfiguration configuration) { return new JacksonRuntime(configuration); }
+  protected Adapter<JsonNode> createRuntime(RuntimeConfiguration configuration) {
+    return new JacksonRuntime(configuration);
+  }
 
   @Test
   public void compareIntegersTooLargeForALongWithoutLosingPrecision() {
-    JsonNode input = parse("{\"a\":12345678901234567891,\"b\":12345678901234567890,\"c\":1.2345678901234567e19}");
+    JsonNode input =
+        parse(
+            "{\"a\":12345678901234567891,\"b\":12345678901234567890,\"c\":1.2345678901234567e19}");
     assertThat(search("a == b", input), is(jsonBoolean(false)));
     assertThat(search("a > b", input), is(jsonBoolean(true)));
     assertThat(search("b > c", input), is(jsonBoolean(true)));
@@ -48,7 +50,11 @@ public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
 
   @Test
   public void binaryNodesAreBase64Strings() {
-    JsonNode input = runtime().createObject(java.util.Collections.<JsonNode, JsonNode>singletonMap(runtime().createString("b"), BinaryNode.valueOf(new byte[] {1, 2, 3})));
+    JsonNode input =
+        runtime()
+            .createObject(
+                java.util.Collections.<JsonNode, JsonNode>singletonMap(
+                    runtime().createString("b"), BinaryNode.valueOf(new byte[] {1, 2, 3})));
     assertThat(search("type(b)", input), is(jsonString("string")));
     assertThat(search("b && 'truthy'", input), is(jsonString("truthy")));
     assertThat(search("length(b)", input), is(jsonNumber(4)));
@@ -62,13 +68,18 @@ public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
     java.util.Map<String, Object> pojo = new java.util.LinkedHashMap<>();
     pojo.put("name", "Alice");
     pojo.put("tags", java.util.Arrays.asList("a", "b"));
-    JsonNode input = runtime().createObject(java.util.Collections.<JsonNode, JsonNode>singletonMap(runtime().createString("p"), new POJONode(pojo)));
+    JsonNode input =
+        runtime()
+            .createObject(
+                java.util.Collections.<JsonNode, JsonNode>singletonMap(
+                    runtime().createString("p"), new POJONode(pojo)));
     assertThat(search("type(p)", input), is(jsonString("object")));
     assertThat(search("length(p)", input), is(jsonNumber(2)));
     assertThat(search("p.name", input), is(jsonString("Alice")));
     assertThat(search("p.tags[1]", input), is(jsonString("b")));
     assertThat(search("keys(p)", input), is(jsonArrayOfStrings("name", "tags")));
-    assertThat(search("p == `{\"name\":\"Alice\",\"tags\":[\"a\",\"b\"]}`", input), is(jsonBoolean(true)));
+    assertThat(
+        search("p == `{\"name\":\"Alice\",\"tags\":[\"a\",\"b\"]}`", input), is(jsonBoolean(true)));
   }
 
   @Test

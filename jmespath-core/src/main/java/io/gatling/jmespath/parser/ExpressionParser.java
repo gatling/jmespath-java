@@ -8,48 +8,34 @@
  */
 package io.gatling.jmespath.parser;
 
-import java.util.List;
+import io.gatling.jmespath.Adapter;
+import io.gatling.jmespath.Expression;
+import io.gatling.jmespath.function.ArgumentConstraint;
+import io.gatling.jmespath.function.ArityException;
+import io.gatling.jmespath.function.Function;
+import io.gatling.jmespath.node.CreateObjectNode.Entry;
+import io.gatling.jmespath.node.Node;
+import io.gatling.jmespath.node.NodeFactory;
+import io.gatling.jmespath.node.Operator;
+import io.gatling.jmespath.util.AntlrHelper;
+import io.gatling.jmespath.util.StringEscapeHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
-
+import java.util.List;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
 
-import io.gatling.jmespath.Expression;
-import io.gatling.jmespath.Adapter;
-import io.gatling.jmespath.function.Function;
-import io.gatling.jmespath.function.ArgumentConstraint;
-import io.gatling.jmespath.function.ArityException;
-import io.gatling.jmespath.util.StringEscapeHelper;
-import io.gatling.jmespath.util.AntlrHelper;
-import io.gatling.jmespath.node.NodeFactory;
-import io.gatling.jmespath.node.Node;
-import io.gatling.jmespath.node.CreateObjectNode.Entry;
-import io.gatling.jmespath.node.Operator;
-
 public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
-  private static final StringEscapeHelper identifierEscapeHelper = new StringEscapeHelper(
-    true,
-    '"', '"',
-    '/', '/',
-    '\\', '\\',
-    'b', '\b',
-    'f', '\f',
-    'n', '\n',
-    'r', '\r',
-    't', '\t'
-  );
+  private static final StringEscapeHelper identifierEscapeHelper =
+      new StringEscapeHelper(
+          true, '"', '"', '/', '/', '\\', '\\', 'b', '\b', 'f', '\f', 'n', '\n', 'r', '\r', 't',
+          '\t');
 
-  private static final StringEscapeHelper rawStringEscapeHelper = new StringEscapeHelper(
-    false,
-    '\'', '\'',
-    '\\', '\\'
-  );
+  private static final StringEscapeHelper rawStringEscapeHelper =
+      new StringEscapeHelper(false, '\'', '\'', '\\', '\\');
 
-  private static final StringEscapeHelper jsonLiteralEscapeHelper = new StringEscapeHelper(
-    false,
-    '`', '`'
-  );
+  private static final StringEscapeHelper jsonLiteralEscapeHelper =
+      new StringEscapeHelper(false, '`', '`');
 
   private final ParseTree tree;
   private final Adapter<T> runtime;
@@ -93,9 +79,9 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
   }
 
   /**
-   * Parses an index or slice bound. JMESPath allows integers of any size, but
-   * no array can hold more than {@link Integer#MAX_VALUE} elements, so values
-   * outside the int range are clamped to it without changing the result.
+   * Parses an index or slice bound. JMESPath allows integers of any size, but no array can hold
+   * more than {@link Integer#MAX_VALUE} elements, so values outside the int range are clamped to it
+   * without changing the result.
    */
   private static int parseSignedInt(Token token) {
     String text = token.getText();
@@ -109,7 +95,8 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
   private void checkForUnescapedBackticks(Token token) {
     int unescapedBacktickIndex = indexOfUnescapedBacktick(token.getText());
     if (unescapedBacktickIndex > -1) {
-      errors.parseError("syntax error unexpected `", token.getStartIndex() + unescapedBacktickIndex);
+      errors.parseError(
+          "syntax error unexpected `", token.getStartIndex() + unescapedBacktickIndex);
     }
   }
 
@@ -126,7 +113,9 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
 
   private Node<T> createProjectionIfChained(Node<T> node) {
     if (chainedNode != null) {
-      node = nodeFactory.createSequence(Arrays.asList(node, nodeFactory.createProjection(chainedNode)));
+      node =
+          nodeFactory.createSequence(
+              Arrays.asList(node, nodeFactory.createProjection(chainedNode)));
       chainedNode = null;
     }
     return node;
@@ -173,7 +162,8 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
   @Override
   public Node<T> visitRawStringExpression(JmesPathParser.RawStringExpressionContext ctx) {
     String quotedString = ctx.RAW_STRING().getText();
-    String unquotedString = rawStringEscapeHelper.unescape(quotedString.substring(1, quotedString.length() - 1));
+    String unquotedString =
+        rawStringEscapeHelper.unescape(quotedString.substring(1, quotedString.length() - 1));
     return nodeFactory.createString(unquotedString);
   }
 
@@ -290,7 +280,8 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
     if (sliceCtx.step != null) {
       step = parseSignedInt(sliceCtx.step);
       if (step == 0) {
-        errors.parseError(String.format("invalid value %d for step size", step), sliceCtx.step.getStartIndex());
+        errors.parseError(
+            String.format("invalid value %d for step size", step), sliceCtx.step.getStartIndex());
       }
     }
     chainedNode = createProjectionIfChained(nodeFactory.createSlice(start, stop, step));
@@ -304,7 +295,8 @@ public class ExpressionParser<T> extends JmesPathBaseVisitor<Node<T>> {
 
   @Override
   public Node<T> visitSelect(JmesPathParser.SelectContext ctx) {
-    chainedNode = createProjectionIfChained(nodeFactory.createSelection(nonChainingVisit(ctx.expression())));
+    chainedNode =
+        createProjectionIfChained(nodeFactory.createSelection(nonChainingVisit(ctx.expression())));
     return null;
   }
 

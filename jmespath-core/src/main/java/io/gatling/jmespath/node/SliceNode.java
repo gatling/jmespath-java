@@ -8,11 +8,10 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.List;
 
 public class SliceNode<T> extends Node<T> {
   private final boolean absoluteStart;
@@ -42,8 +41,12 @@ public class SliceNode<T> extends Node<T> {
       return runtime.createNull();
     }
     List<T> elements = runtime.toList(input);
-    int begin = (start < 0) ? Math.max(elements.size() + start, 0) : Math.min(start, elements.size() + limit);
-    int end = (stop < 0) ? Math.max(elements.size() + stop, limit) : Math.min(stop, elements.size());
+    int begin =
+        (start < 0)
+            ? Math.max(elements.size() + start, 0)
+            : Math.min(start, elements.size() + limit);
+    int end =
+        (stop < 0) ? Math.max(elements.size() + stop, limit) : Math.min(stop, elements.size());
     // computed with longs because end - begin + rounding overflows an int for large steps
     int steps = (int) Math.max(0L, ((long) end - begin + rounding) / step);
     List<T> output = new ArrayList<>(steps);
@@ -55,7 +58,9 @@ public class SliceNode<T> extends Node<T> {
 
   @Override
   protected String internalToString() {
-    return String.format("%s, %s, %s", absoluteStart ? start : null, absoluteStop ? stop : null, absoluteStep ? step : null);
+    return String.format(
+        "%s, %s, %s",
+        absoluteStart ? start : null, absoluteStop ? stop : null, absoluteStep ? step : null);
   }
 
   @Override

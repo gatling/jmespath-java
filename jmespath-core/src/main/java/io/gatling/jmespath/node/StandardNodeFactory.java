@@ -7,15 +7,12 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
 import io.gatling.jmespath.function.Function;
+import java.util.List;
 
-/**
- * This node factory creates instances of the standard node classes.
- */
+/** This node factory creates instances of the standard node classes. */
 public class StandardNodeFactory<T> implements NodeFactory<T> {
   private final Adapter<T> runtime;
 
@@ -85,7 +82,8 @@ public class StandardNodeFactory<T> implements NodeFactory<T> {
 
   @Override
   public Node<T> createFunctionCall(String functionName, List<? extends Expression<T>> args) {
-    return new FunctionCallNode<>(runtime, runtime.functionRegistry().getFunction(functionName), args);
+    return new FunctionCallNode<>(
+        runtime, runtime.functionRegistry().getFunction(functionName), args);
   }
 
   @Override

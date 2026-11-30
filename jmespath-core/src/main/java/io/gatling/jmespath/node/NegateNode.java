@@ -25,7 +25,7 @@ public class NegateNode<T> extends Node<T> {
 
   @Override
   protected boolean internalEquals(Object o) {
-    NegateNode<?> other = (NegateNode<?>)o;
+    NegateNode<?> other = (NegateNode<?>) o;
     return negated.equals(other.negated);
   }
 

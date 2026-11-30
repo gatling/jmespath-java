@@ -8,15 +8,14 @@
  */
 package io.gatling.jmespath.parser;
 
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
 import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.Lexer;
-import org.antlr.v4.runtime.Token;
-import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.RecognitionException;
-
-import java.util.List;
-import java.util.LinkedList;
-import java.util.Iterator;
+import org.antlr.v4.runtime.Recognizer;
+import org.antlr.v4.runtime.Token;
 
 public class ParseErrorAccumulator extends BaseErrorListener implements Iterable<ParseError> {
   private final List<ParseError> errors;
@@ -35,15 +34,25 @@ public class ParseErrorAccumulator extends BaseErrorListener implements Iterable
   }
 
   @Override
-  public void syntaxError(Recognizer<?,?> recognizer, Object offendingSymbol, int line, int charPositionInLine, String msg, RecognitionException e) {
-    errors.add(new ParseError(String.format("syntax error %s", msg), position(recognizer, offendingSymbol, charPositionInLine)));
+  public void syntaxError(
+      Recognizer<?, ?> recognizer,
+      Object offendingSymbol,
+      int line,
+      int charPositionInLine,
+      String msg,
+      RecognitionException e) {
+    errors.add(
+        new ParseError(
+            String.format("syntax error %s", msg),
+            position(recognizer, offendingSymbol, charPositionInLine)));
   }
 
   /**
-   * ANTLR reports the column within the current line, but expressions may
-   * span several lines, so this returns the offset in the whole expression.
+   * ANTLR reports the column within the current line, but expressions may span several lines, so
+   * this returns the offset in the whole expression.
    */
-  private static int position(Recognizer<?, ?> recognizer, Object offendingSymbol, int charPositionInLine) {
+  private static int position(
+      Recognizer<?, ?> recognizer, Object offendingSymbol, int charPositionInLine) {
     if (offendingSymbol instanceof Token) {
       return ((Token) offendingSymbol).getStartIndex();
     } else if (recognizer instanceof Lexer) {

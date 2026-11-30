@@ -8,17 +8,17 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.Map;
-import java.util.LinkedHashMap;
-import java.util.ArrayList;
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class CreateObjectNode<T> extends Node<T> {
   private final List<Entry<T>> entries;
+
   /** The keys of the entries, created once rather than on each evaluation. */
   private final List<T> keys;
 

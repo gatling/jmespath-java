@@ -8,34 +8,30 @@
  */
 package io.gatling.jmespath.function;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Locale;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.RuntimeConfiguration;
-import io.gatling.jmespath.parser.ParseException;
+import io.gatling.jmespath.jcf.JcfRuntime;
 import io.gatling.jmespath.node.ExpressionReferenceNode;
 import io.gatling.jmespath.node.PropertyNode;
-import io.gatling.jmespath.jcf.JcfRuntime;
-
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.fail;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.containsString;
+import io.gatling.jmespath.parser.ParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import org.junit.jupiter.api.Test;
 
 public class FunctionTest {
   private final Adapter<Object> runtime = new JcfRuntime();
 
-  private final FunctionArgument<Object> expressionReference = FunctionArgument.of(
-    new ExpressionReferenceNode<Object>(runtime,
-      new PropertyNode<Object>(runtime, "foo")
-    )
-  );
+  private final FunctionArgument<Object> expressionReference =
+      FunctionArgument.of(
+          new ExpressionReferenceNode<Object>(runtime, new PropertyNode<Object>(runtime, "foo")));
 
   private List<FunctionArgument<Object>> createValueArguments(Object... values) {
     List<FunctionArgument<Object>> arguments = new ArrayList<>();
@@ -62,7 +58,9 @@ public class FunctionTest {
     }
 
     @Override
-    protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) { return null; }
+    protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) {
+      return null;
+    }
   }
 
   private static class NameFromClassNameFunction extends BaseFunction {
@@ -94,7 +92,9 @@ public class FunctionTest {
       }
 
       @Override
-      protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) { return null; }
+      protected <T> T callFunction(Adapter<T> runtime, List<FunctionArgument<T>> arguments) {
+        return null;
+      }
     }
   }
 
@@ -142,79 +142,79 @@ public class FunctionTest {
     assertThat(new NameFromClassNameFunction().name(), is("name_from_class_name"));
   }
 
-  private Function heterogenousListOfFunction = new TestFunction(
-    "heterogenous_list",
-    ArgumentConstraints.listOf(
-      ArgumentConstraints.typeOf(JmesPathType.NUMBER),
-      ArgumentConstraints.typeOf(JmesPathType.STRING),
-      ArgumentConstraints.typeOf(JmesPathType.BOOLEAN)
-    )
-  ) {};
+  private Function heterogenousListOfFunction =
+      new TestFunction(
+          "heterogenous_list",
+          ArgumentConstraints.listOf(
+              ArgumentConstraints.typeOf(JmesPathType.NUMBER),
+              ArgumentConstraints.typeOf(JmesPathType.STRING),
+              ArgumentConstraints.typeOf(JmesPathType.BOOLEAN))) {};
 
   @Test
   public void heterogenousListOfRequiresEachArgumentToMatch() {
-    heterogenousListOfFunction.call(runtime, createValueArguments(
-      runtime.createNumber(1),
-      runtime.createString("hello"),
-      runtime.createBoolean(true)
-    ));
+    heterogenousListOfFunction.call(
+        runtime,
+        createValueArguments(
+            runtime.createNumber(1), runtime.createString("hello"), runtime.createBoolean(true)));
     try {
-      heterogenousListOfFunction.call(runtime, createValueArguments(
-        runtime.createNumber(1),
-        runtime.createNumber(2),
-        runtime.createNumber(3)
-      ));
+      heterogenousListOfFunction.call(
+          runtime,
+          createValueArguments(
+              runtime.createNumber(1), runtime.createNumber(2), runtime.createNumber(3)));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), is("Invalid argument type calling \"heterogenous_list\": expected string but was number"));
+      assertThat(
+          ate.getMessage(),
+          is(
+              "Invalid argument type calling \"heterogenous_list\": expected string but was number"));
     }
   }
 
   @Test
   public void heterogenousListOfWithTooFewArguments() {
     try {
-      heterogenousListOfFunction.call(runtime, createValueArguments(
-        runtime.createNumber(1),
-        runtime.createString("hello")
-      ));
+      heterogenousListOfFunction.call(
+          runtime, createValueArguments(runtime.createNumber(1), runtime.createString("hello")));
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), is("Invalid arity calling \"heterogenous_list\" (expected 3 but was 2)"));
+      assertThat(
+          ise.getMessage(),
+          is("Invalid arity calling \"heterogenous_list\" (expected 3 but was 2)"));
     }
   }
 
   @Test
   public void heterogenousListOfWithTooManyArguments() {
     try {
-      heterogenousListOfFunction.call(runtime, createValueArguments(
-        runtime.createNumber(1),
-        runtime.createString("hello"),
-        runtime.createBoolean(false),
-        runtime.createNumber(4)
-      ));
+      heterogenousListOfFunction.call(
+          runtime,
+          createValueArguments(
+              runtime.createNumber(1),
+              runtime.createString("hello"),
+              runtime.createBoolean(false),
+              runtime.createNumber(4)));
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), is("Invalid arity calling \"heterogenous_list\" (expected 3 but was 4)"));
+      assertThat(
+          ise.getMessage(),
+          is("Invalid arity calling \"heterogenous_list\" (expected 3 but was 4)"));
     }
   }
 
-  private Function typeOfFunction = new TestFunction(
-    "type_of",
-    ArgumentConstraints.typeOf(JmesPathType.NUMBER)
-  ) {};
+  private Function typeOfFunction =
+      new TestFunction("type_of", ArgumentConstraints.typeOf(JmesPathType.NUMBER)) {};
 
   @Test
   public void typeOfRequiresTheArgumentToHaveTheRightType() {
-    typeOfFunction.call(runtime, createValueArguments(
-      runtime.createNumber(3)
-    ));
+    typeOfFunction.call(runtime, createValueArguments(runtime.createNumber(3)));
     try {
-      typeOfFunction.call(runtime, createValueArguments(
-        runtime.createString("hello")
-      ));
+      typeOfFunction.call(runtime, createValueArguments(runtime.createString("hello")));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"type_of\": expected number but was string"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"type_of\": expected number but was string"));
     }
   }
 
@@ -224,7 +224,10 @@ public class FunctionTest {
       typeOfFunction.call(runtime, Arrays.asList(expressionReference));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"type_of\": expected number but was expression"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"type_of\": expected number but was expression"));
     }
   }
 
@@ -234,90 +237,100 @@ public class FunctionTest {
       typeOfFunction.call(runtime, createValueArguments());
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), containsString("Invalid arity calling \"type_of\" (expected 1 but was 0)"));
+      assertThat(
+          ise.getMessage(),
+          containsString("Invalid arity calling \"type_of\" (expected 1 but was 0)"));
     }
     try {
-      typeOfFunction.call(runtime, createValueArguments(
-        runtime.createNumber(3),
-        runtime.createNumber(3)
-      ));
+      typeOfFunction.call(
+          runtime, createValueArguments(runtime.createNumber(3), runtime.createNumber(3)));
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), containsString("Invalid arity calling \"type_of\" (expected 1 but was 2)"));
+      assertThat(
+          ise.getMessage(),
+          containsString("Invalid arity calling \"type_of\" (expected 1 but was 2)"));
     }
   }
 
   @Test
   public void typeOfWithMultipleTypesAcceptsEitherType() {
-    Function wantsStringBooleanOrNumberFunction = new TestFunction(
-      "wants_string_boolean_or_number",
-      ArgumentConstraints.typeOf(JmesPathType.STRING, JmesPathType.BOOLEAN, JmesPathType.NUMBER)
-    ) {};
-    wantsStringBooleanOrNumberFunction.call(runtime, createValueArguments(runtime.createString("hello")));
-    wantsStringBooleanOrNumberFunction.call(runtime, createValueArguments(runtime.createBoolean(true)));
+    Function wantsStringBooleanOrNumberFunction =
+        new TestFunction(
+            "wants_string_boolean_or_number",
+            ArgumentConstraints.typeOf(
+                JmesPathType.STRING, JmesPathType.BOOLEAN, JmesPathType.NUMBER)) {};
+    wantsStringBooleanOrNumberFunction.call(
+        runtime, createValueArguments(runtime.createString("hello")));
+    wantsStringBooleanOrNumberFunction.call(
+        runtime, createValueArguments(runtime.createBoolean(true)));
     wantsStringBooleanOrNumberFunction.call(runtime, createValueArguments(runtime.createNumber(3)));
     try {
       wantsStringBooleanOrNumberFunction.call(runtime, createValueArguments(runtime.createNull()));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"wants_string_boolean_or_number\": expected string, boolean or number but was null"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"wants_string_boolean_or_number\": expected string, boolean or number but was null"));
     }
   }
 
-  private Function arrayOfFunction = new TestFunction(
-    "array_of",
-    ArgumentConstraints.arrayOf(
-      ArgumentConstraints.typeOf(JmesPathType.STRING)
-    )
-  ) {};
+  private Function arrayOfFunction =
+      new TestFunction(
+          "array_of",
+          ArgumentConstraints.arrayOf(ArgumentConstraints.typeOf(JmesPathType.STRING))) {};
 
   @Test
   public void arrayOfRequiresAnArray() {
-    arrayOfFunction.call(runtime, createValueArguments(
-      runtime.createArray(Arrays.asList(
-      runtime.createString("hello"),
-      runtime.createString("world")
-      ))
-    ));
+    arrayOfFunction.call(
+        runtime,
+        createValueArguments(
+            runtime.createArray(
+                Arrays.asList(runtime.createString("hello"), runtime.createString("world")))));
     try {
-      arrayOfFunction.call(runtime, createValueArguments(
-        runtime.createNumber(3)
-      ));
+      arrayOfFunction.call(runtime, createValueArguments(runtime.createNumber(3)));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), is("Invalid argument type calling \"array_of\": expected array of string but was number"));
+      assertThat(
+          ate.getMessage(),
+          is(
+              "Invalid argument type calling \"array_of\": expected array of string but was number"));
     }
   }
 
   @Test
   public void arrayOfRequiresTheArraysElementsToMatchTheSubConstraint() {
-    arrayOfFunction.call(runtime, createValueArguments(
-      runtime.createArray(Arrays.asList(
-        runtime.createString("hello"),
-        runtime.createString("world")
-      ))
-    ));
+    arrayOfFunction.call(
+        runtime,
+        createValueArguments(
+            runtime.createArray(
+                Arrays.asList(runtime.createString("hello"), runtime.createString("world")))));
     try {
-      arrayOfFunction.call(runtime, createValueArguments(
-        runtime.createArray(Arrays.asList(
-          runtime.createNumber(3)
-        ))
-      ));
+      arrayOfFunction.call(
+          runtime,
+          createValueArguments(runtime.createArray(Arrays.asList(runtime.createNumber(3)))));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), is("Invalid argument type calling \"array_of\": expected array of string but was array containing number"));
+      assertThat(
+          ate.getMessage(),
+          is(
+              "Invalid argument type calling \"array_of\": expected array of string but was array containing number"));
     }
     try {
-      arrayOfFunction.call(runtime, createValueArguments(
-        runtime.createArray(Arrays.asList(
-          runtime.createString("foo"),
-          runtime.createBoolean(true),
-          runtime.createNumber(3)
-        ))
-      ));
+      arrayOfFunction.call(
+          runtime,
+          createValueArguments(
+              runtime.createArray(
+                  Arrays.asList(
+                      runtime.createString("foo"),
+                      runtime.createBoolean(true),
+                      runtime.createNumber(3)))));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), is("Invalid argument type calling \"array_of\": expected array of string but was array containing string, boolean and number"));
+      assertThat(
+          ate.getMessage(),
+          is(
+              "Invalid argument type calling \"array_of\": expected array of string but was array containing string, boolean and number"));
     }
   }
 
@@ -327,52 +340,60 @@ public class FunctionTest {
       arrayOfFunction.call(runtime, Arrays.asList(expressionReference));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), is("Invalid argument type calling \"array_of\": expected array of string but was expression"));
+      assertThat(
+          ate.getMessage(),
+          is(
+              "Invalid argument type calling \"array_of\": expected array of string but was expression"));
     }
   }
 
   @Test
   public void arrayOfAcceptsEmptyArray() {
-    Function wantsStringOrNumberArrayFunction = new TestFunction(
-      "wants_string_or_number_array",
-      ArgumentConstraints.arrayOf(
-        ArgumentConstraints.typeOf(JmesPathType.STRING, JmesPathType.NUMBER)
-      )
-    ) {};
-    wantsStringOrNumberArrayFunction.call(runtime, createValueArguments(runtime.createArray(Arrays.asList())));
+    Function wantsStringOrNumberArrayFunction =
+        new TestFunction(
+            "wants_string_or_number_array",
+            ArgumentConstraints.arrayOf(
+                ArgumentConstraints.typeOf(JmesPathType.STRING, JmesPathType.NUMBER))) {};
+    wantsStringOrNumberArrayFunction.call(
+        runtime, createValueArguments(runtime.createArray(Arrays.asList())));
   }
 
   @Test
   public void arrayOfRequiresAllElementsToBeOfTheSameType() {
-    Function wantsStringOrNumberArrayFunction = new TestFunction(
-      "wants_string_or_number_array",
-      ArgumentConstraints.arrayOf(
-        ArgumentConstraints.typeOf(JmesPathType.STRING, JmesPathType.NUMBER)
-      )
-    ) {};
+    Function wantsStringOrNumberArrayFunction =
+        new TestFunction(
+            "wants_string_or_number_array",
+            ArgumentConstraints.arrayOf(
+                ArgumentConstraints.typeOf(JmesPathType.STRING, JmesPathType.NUMBER))) {};
     try {
-      wantsStringOrNumberArrayFunction.call(runtime, createValueArguments(
-        runtime.createArray(Arrays.asList(
-          runtime.createNumber(3),
-          runtime.createString("hello")
-        ))
-      ));
+      wantsStringOrNumberArrayFunction.call(
+          runtime,
+          createValueArguments(
+              runtime.createArray(
+                  Arrays.asList(runtime.createNumber(3), runtime.createString("hello")))));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"wants_string_or_number_array\": expected array of string or number but was array containing number and string"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"wants_string_or_number_array\": expected array of string or number but was array containing number and string"));
     }
     try {
-      wantsStringOrNumberArrayFunction.call(runtime, createValueArguments(
-        runtime.createArray(Arrays.asList(
-          runtime.createNumber(3),
-          runtime.createString("hello"),
-          runtime.createString("world"),
-          runtime.createNull()
-        ))
-      ));
+      wantsStringOrNumberArrayFunction.call(
+          runtime,
+          createValueArguments(
+              runtime.createArray(
+                  Arrays.asList(
+                      runtime.createNumber(3),
+                      runtime.createString("hello"),
+                      runtime.createString("world"),
+                      runtime.createNull()))));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"wants_string_or_number_array\": expected array of string or number but was array containing number, string and null"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"wants_string_or_number_array\": expected array of string or number but was array containing number, string and null"));
     }
   }
 
@@ -382,172 +403,202 @@ public class FunctionTest {
       arrayOfFunction.call(runtime, createValueArguments());
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), containsString("Invalid arity calling \"array_of\" (expected 1 but was 0)"));
+      assertThat(
+          ise.getMessage(),
+          containsString("Invalid arity calling \"array_of\" (expected 1 but was 0)"));
     }
     try {
-      arrayOfFunction.call(runtime, createValueArguments(
-        runtime.createArray(Arrays.asList(runtime.createString("hello"))),
-        runtime.createNumber(3)
-      ));
+      arrayOfFunction.call(
+          runtime,
+          createValueArguments(
+              runtime.createArray(Arrays.asList(runtime.createString("hello"))),
+              runtime.createNumber(3)));
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), containsString("Invalid arity calling \"array_of\" (expected 1 but was 2)"));
+      assertThat(
+          ise.getMessage(),
+          containsString("Invalid arity calling \"array_of\" (expected 1 but was 2)"));
     }
   }
 
   @Test
   public void anyValueAcceptsAnyValue() {
-    Function acceptsAnyValue = new TestFunction(
-      "accepts_any_value",
-      ArgumentConstraints.anyValue()
-    ) {};
+    Function acceptsAnyValue =
+        new TestFunction("accepts_any_value", ArgumentConstraints.anyValue()) {};
     acceptsAnyValue.call(runtime, createValueArguments(runtime.createNumber(3)));
     acceptsAnyValue.call(runtime, createValueArguments(runtime.createBoolean(false)));
     acceptsAnyValue.call(runtime, createValueArguments(runtime.createString("hello")));
     acceptsAnyValue.call(runtime, createValueArguments(runtime.createNull()));
-    acceptsAnyValue.call(runtime, createValueArguments(runtime.createArray(Arrays.asList(runtime.createNull(), runtime.createBoolean(true)))));
+    acceptsAnyValue.call(
+        runtime,
+        createValueArguments(
+            runtime.createArray(Arrays.asList(runtime.createNull(), runtime.createBoolean(true)))));
   }
 
   @Test
   public void anyValueDoesNotAcceptExpressions() {
-    Function doesNotAcceptExpression = new TestFunction(
-      "does_not_accept_expression",
-      ArgumentConstraints.anyValue()
-    ) {};
+    Function doesNotAcceptExpression =
+        new TestFunction("does_not_accept_expression", ArgumentConstraints.anyValue()) {};
     try {
       doesNotAcceptExpression.call(runtime, Arrays.asList(expressionReference));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"does_not_accept_expression\": expected any value but was expression"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"does_not_accept_expression\": expected any value but was expression"));
     }
   }
 
   @Test
   public void listOfAcceptsASpecifiedNumberOfValues() {
-    Function acceptsBetweenThreeAndTenValues = new TestFunction(
-      "hello",
-      ArgumentConstraints.listOf(3, 10, ArgumentConstraints.anyValue())
-    ) {};
-    acceptsBetweenThreeAndTenValues.call(runtime, createValueArguments(
-      runtime.createNull(),
-      runtime.createNumber(3),
-      runtime.createString("hello"),
-      runtime.createBoolean(false)
-    ));
+    Function acceptsBetweenThreeAndTenValues =
+        new TestFunction(
+            "hello", ArgumentConstraints.listOf(3, 10, ArgumentConstraints.anyValue())) {};
+    acceptsBetweenThreeAndTenValues.call(
+        runtime,
+        createValueArguments(
+            runtime.createNull(),
+            runtime.createNumber(3),
+            runtime.createString("hello"),
+            runtime.createBoolean(false)));
   }
 
   @Test
   public void listOfUsesASubConstraintToCheckEachArgument() {
-    Function acceptsNumbers = new TestFunction(
-      "accepts_numbers",
-      ArgumentConstraints.listOf(3, 10, ArgumentConstraints.typeOf(JmesPathType.NUMBER))
-    ) {};
-    acceptsNumbers.call(runtime, createValueArguments(
-      runtime.createNumber(3),
-      runtime.createNumber(3),
-      runtime.createNumber(3),
-      runtime.createNumber(3)
-    ));
+    Function acceptsNumbers =
+        new TestFunction(
+            "accepts_numbers",
+            ArgumentConstraints.listOf(3, 10, ArgumentConstraints.typeOf(JmesPathType.NUMBER))) {};
+    acceptsNumbers.call(
+        runtime,
+        createValueArguments(
+            runtime.createNumber(3),
+            runtime.createNumber(3),
+            runtime.createNumber(3),
+            runtime.createNumber(3)));
     try {
-      acceptsNumbers.call(runtime, createValueArguments(
-        runtime.createNumber(3),
-        runtime.createNumber(3),
-        runtime.createString("foobar"),
-        runtime.createNumber(3)
-      ));
+      acceptsNumbers.call(
+          runtime,
+          createValueArguments(
+              runtime.createNumber(3),
+              runtime.createNumber(3),
+              runtime.createString("foobar"),
+              runtime.createNumber(3)));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"accepts_numbers\": expected number but was string"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"accepts_numbers\": expected number but was string"));
     }
   }
 
   @Test
   public void listOfDoesNotAcceptExpressions() {
-    Function doesNotAcceptExpression = new TestFunction(
-      "hello",
-      ArgumentConstraints.listOf(1, 3, ArgumentConstraints.anyValue())
-    ) {};
+    Function doesNotAcceptExpression =
+        new TestFunction(
+            "hello", ArgumentConstraints.listOf(1, 3, ArgumentConstraints.anyValue())) {};
     try {
-      List<FunctionArgument<Object>> arguments = createValueArguments(
-        runtime.createNumber(3)
-      );
+      List<FunctionArgument<Object>> arguments = createValueArguments(runtime.createNumber(3));
       arguments.add(expressionReference);
       doesNotAcceptExpression.call(runtime, arguments);
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"hello\": expected any value but was expression"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"hello\": expected any value but was expression"));
     }
   }
 
   @Test
   public void listOfNeedsTheMinimumAmountOfValues() {
-    Function acceptsBetweenThreeAndTenValues = new TestFunction(
-      "hello",
-      ArgumentConstraints.listOf(3, 10, ArgumentConstraints.anyValue())
-    ) {};
+    Function acceptsBetweenThreeAndTenValues =
+        new TestFunction(
+            "hello", ArgumentConstraints.listOf(3, 10, ArgumentConstraints.anyValue())) {};
     try {
       acceptsBetweenThreeAndTenValues.call(runtime, createValueArguments(runtime.createNull()));
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), containsString("Invalid arity calling \"hello\" (expected at least 3 but was 1)"));
+      assertThat(
+          ise.getMessage(),
+          containsString("Invalid arity calling \"hello\" (expected at least 3 but was 1)"));
     }
   }
 
   @Test
   public void listOfAcceptsOnlyTheMaximumAmountOfValues() {
-    Function acceptsBetweenThreeAndTenValues = new TestFunction(
-      "hello",
-      ArgumentConstraints.listOf(1, 3, ArgumentConstraints.anyValue())
-    ) {};
+    Function acceptsBetweenThreeAndTenValues =
+        new TestFunction(
+            "hello", ArgumentConstraints.listOf(1, 3, ArgumentConstraints.anyValue())) {};
     try {
-      acceptsBetweenThreeAndTenValues.call(runtime, createValueArguments(runtime.createNull(), runtime.createNull(), runtime.createNull(), runtime.createNull()));
+      acceptsBetweenThreeAndTenValues.call(
+          runtime,
+          createValueArguments(
+              runtime.createNull(),
+              runtime.createNull(),
+              runtime.createNull(),
+              runtime.createNull()));
       fail("No exception was thrown");
     } catch (IllegalStateException ise) {
-      assertThat(ise.getMessage(), containsString("Invalid arity calling \"hello\" (expected at most 3 but was 4)"));
+      assertThat(
+          ise.getMessage(),
+          containsString("Invalid arity calling \"hello\" (expected at most 3 but was 4)"));
     }
   }
 
   @Test
   public void expressionAcceptsAnExpressionReference() {
-    Function acceptsExpression = new TestFunction(
-      "gief_expression",
-      ArgumentConstraints.listOf(ArgumentConstraints.expression(), ArgumentConstraints.typeOf(JmesPathType.NUMBER))
-    ) {};
-    acceptsExpression.call(runtime, Arrays.asList(
-      expressionReference,
-      FunctionArgument.of(runtime.createNumber(3))
-    ));
+    Function acceptsExpression =
+        new TestFunction(
+            "gief_expression",
+            ArgumentConstraints.listOf(
+                ArgumentConstraints.expression(),
+                ArgumentConstraints.typeOf(JmesPathType.NUMBER))) {};
+    acceptsExpression.call(
+        runtime, Arrays.asList(expressionReference, FunctionArgument.of(runtime.createNumber(3))));
   }
 
   @Test
   public void expressionDoesNotAcceptAValue() {
-    Function acceptsExpression = new TestFunction(
-      "gief_expression",
-      ArgumentConstraints.listOf(ArgumentConstraints.expression(), ArgumentConstraints.typeOf(JmesPathType.NUMBER))
-    ) {};
+    Function acceptsExpression =
+        new TestFunction(
+            "gief_expression",
+            ArgumentConstraints.listOf(
+                ArgumentConstraints.expression(),
+                ArgumentConstraints.typeOf(JmesPathType.NUMBER))) {};
     try {
-      acceptsExpression.call(runtime, createValueArguments(
-        runtime.createNumber(3),
-        runtime.createNumber(4)
-      ));
+      acceptsExpression.call(
+          runtime, createValueArguments(runtime.createNumber(3), runtime.createNumber(4)));
       fail("No exception was thrown");
     } catch (ArgumentTypeException ate) {
-      assertThat(ate.getMessage(), containsString("Invalid argument type calling \"gief_expression\": expected expression but was number"));
+      assertThat(
+          ate.getMessage(),
+          containsString(
+              "Invalid argument type calling \"gief_expression\": expected expression but was number"));
     }
   }
 
   private static <T> T searchWithFunction(Function function, String expression) {
     @SuppressWarnings("unchecked")
-    Adapter<T> runtime = (Adapter<T>) new JcfRuntime(new RuntimeConfiguration.Builder().withFunctionRegistry(FunctionRegistry.defaultRegistry().extend(function)).build());
+    Adapter<T> runtime =
+        (Adapter<T>)
+            new JcfRuntime(
+                new RuntimeConfiguration.Builder()
+                    .withFunctionRegistry(FunctionRegistry.defaultRegistry().extend(function))
+                    .build());
     return runtime.compile(expression).search(runtime.parseString("{}"));
   }
 
   @Test
   public void fixedArgumentsCanBeFollowedByAVariadicList() {
-    Function format = new TestFunction("format", ArgumentConstraints.listOf(
-      ArgumentConstraints.typeOf(JmesPathType.STRING),
-      ArgumentConstraints.listOf(0, ArgumentConstraints.anyValue())
-    )) {};
+    Function format =
+        new TestFunction(
+            "format",
+            ArgumentConstraints.listOf(
+                ArgumentConstraints.typeOf(JmesPathType.STRING),
+                ArgumentConstraints.listOf(0, ArgumentConstraints.anyValue()))) {};
     searchWithFunction(format, "format('x')");
     searchWithFunction(format, "format('x', `1`, `2`)");
     assertThat(format.argumentConstraints().maxArity(), is(-1));
@@ -555,16 +606,21 @@ public class FunctionTest {
       searchWithFunction(format, "format()");
       fail("No exception was thrown");
     } catch (ParseException pe) {
-      assertThat(pe.getMessage(), containsString("invalid arity calling \"format\" (expected at least 1 but was 0)"));
+      assertThat(
+          pe.getMessage(),
+          containsString("invalid arity calling \"format\" (expected at least 1 but was 0)"));
     }
   }
 
   @Test
   public void fixedArgumentsCanBeFollowedByAHomogeneousListWithoutAPracticalLimit() {
-    Function pick = new TestFunction("pick", ArgumentConstraints.listOf(
-      ArgumentConstraints.typeOf(JmesPathType.OBJECT),
-      ArgumentConstraints.listOf(1, Integer.MAX_VALUE, ArgumentConstraints.typeOf(JmesPathType.STRING))
-    )) {};
+    Function pick =
+        new TestFunction(
+            "pick",
+            ArgumentConstraints.listOf(
+                ArgumentConstraints.typeOf(JmesPathType.OBJECT),
+                ArgumentConstraints.listOf(
+                    1, Integer.MAX_VALUE, ArgumentConstraints.typeOf(JmesPathType.STRING)))) {};
     searchWithFunction(pick, "pick(@, 'a', 'b')");
     assertThat(pick.argumentConstraints().maxArity(), is(Integer.MAX_VALUE));
   }

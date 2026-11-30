@@ -122,7 +122,8 @@ public abstract class ComparisonNode<T> extends OperatorNode<T> {
     super(runtime, left, right);
   }
 
-  public static <U> Node<U> create(Adapter<U> runtime, Operator operator, Expression<U> left, Expression<U> right) {
+  public static <U> Node<U> create(
+      Adapter<U> runtime, Operator operator, Expression<U> left, Expression<U> right) {
     switch (operator) {
       case EQUALS:
         return new EqualsNode<>(runtime, left, right);
@@ -137,7 +138,8 @@ public abstract class ComparisonNode<T> extends OperatorNode<T> {
       case LESS_THAN_OR_EQUALS:
         return new LessThanOrEqualsNode<>(runtime, left, right);
       default:
-        throw new IllegalStateException(String.format("Unknown operator encountered: %s", operator));
+        throw new IllegalStateException(
+            String.format("Unknown operator encountered: %s", operator));
     }
   }
 

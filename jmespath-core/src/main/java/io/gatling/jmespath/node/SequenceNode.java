@@ -7,9 +7,8 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
+import java.util.List;
 
 public class SequenceNode<T> extends Node<T> {
   private final List<Node<T>> nodes;

@@ -7,9 +7,8 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
+import java.util.List;
 
 public class TypeFunction extends BaseFunction {
   public TypeFunction() {

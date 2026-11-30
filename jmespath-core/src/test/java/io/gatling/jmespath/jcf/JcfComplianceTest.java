@@ -7,12 +7,14 @@
  */
 package io.gatling.jmespath.jcf;
 
-import io.gatling.jmespath.JmesPathComplianceTest;
 import io.gatling.jmespath.Adapter;
+import io.gatling.jmespath.JmesPathComplianceTest;
 
 public class JcfComplianceTest extends JmesPathComplianceTest<Object> {
   private final Adapter<Object> runtime = new JcfRuntime();
 
   @Override
-  protected Adapter<Object> runtime() { return runtime; }
+  protected Adapter<Object> runtime() {
+    return runtime;
+  }
 }

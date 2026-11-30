@@ -8,6 +8,13 @@
  */
 package io.gatling.jmespath;
 
+import io.gatling.jmespath.function.ArgumentTypeException;
+import io.gatling.jmespath.function.Function;
+import io.gatling.jmespath.function.FunctionRegistry;
+import io.gatling.jmespath.node.NodeFactory;
+import io.gatling.jmespath.node.StandardNodeFactory;
+import io.gatling.jmespath.parser.ExpressionParser;
+import io.gatling.jmespath.util.NumberHelper;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Collection;
@@ -15,20 +22,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import io.gatling.jmespath.parser.ExpressionParser;
-import io.gatling.jmespath.function.FunctionRegistry;
-import io.gatling.jmespath.function.Function;
-import io.gatling.jmespath.function.ArgumentTypeException;
-import io.gatling.jmespath.node.NodeFactory;
-import io.gatling.jmespath.node.StandardNodeFactory;
-import io.gatling.jmespath.util.NumberHelper;
-
 /**
- * This class can be extended instead of implementing {@link Adapter} directly,
- * in order to not have to implement a few of the methods that have non-specific
- * implementations, like {@link Adapter#functionRegistry}, {@link Adapter#typeOf}
- * or the {@link Comparable} interface. Subclasses are encouraged to override
- * these methods if they have more efficient means to perform the same job.
+ * This class can be extended instead of implementing {@link Adapter} directly, in order to not have
+ * to implement a few of the methods that have non-specific implementations, like {@link
+ * Adapter#functionRegistry}, {@link Adapter#typeOf} or the {@link Comparable} interface. Subclasses
+ * are encouraged to override these methods if they have more efficient means to perform the same
+ * job.
  */
 public abstract class BaseRuntime<T> implements Adapter<T> {
 
@@ -36,16 +35,12 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
   private final NodeFactory<T> nodeFactory;
   private final boolean silentTypeErrors;
 
-  /**
-   * Create a new runtime with a default function registry.
-   */
+  /** Create a new runtime with a default function registry. */
   public BaseRuntime() {
     this(RuntimeConfiguration.defaultConfiguration());
   }
 
-  /**
-   * Create a new runtime with configuration.
-   */
+  /** Create a new runtime with configuration. */
   public BaseRuntime(RuntimeConfiguration configuration) {
     this.silentTypeErrors = configuration.silentTypeErrors();
     this.functionRegistry = configuration.functionRegistry();
@@ -59,21 +54,19 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
 
   /**
    * Basic implementation of {@link Adapter#compare}.
-   * <p>
-   * Subclasses should override this method if they have a more efficient way to
-   * compare booleans, numbers and strings than to convert them to Java types
-   * using {@link Adapter#isTruthy}, {@link Adapter#toNumber},
-   * {@link Adapter#toString}, etc.
-   * <p>
-   * This only implements {@link java.util.Comparator#compare} fully for
-   * <code>null</code>, <code>number</code> and <code>string</code>, for
-   * <code>boolean</code> <code>array</code> and <code>object</code> it only
-   * does equality – specifically this means that it will return 0 for equal
-   * booleans, objects or arrays, and -1 otherwise. The reason is that JMESPath
-   * doesn't have any mechanisms for comparing objects or arrays, and doesn't
-   * define how objects and arrays should be compared.
-   * <p>
-   * When the arguments are not of the same type -1 is returned.
+   *
+   * <p>Subclasses should override this method if they have a more efficient way to compare
+   * booleans, numbers and strings than to convert them to Java types using {@link
+   * Adapter#isTruthy}, {@link Adapter#toNumber}, {@link Adapter#toString}, etc.
+   *
+   * <p>This only implements {@link java.util.Comparator#compare} fully for <code>null</code>,
+   * <code>number</code> and <code>string</code>, for <code>boolean</code> <code>array</code> and
+   * <code>object</code> it only does equality – specifically this means that it will return 0 for
+   * equal booleans, objects or arrays, and -1 otherwise. The reason is that JMESPath doesn't have
+   * any mechanisms for comparing objects or arrays, and doesn't define how objects and arrays
+   * should be compared.
+   *
+   * <p>When the arguments are not of the same type -1 is returned.
    */
   @Override
   public int compare(T value1, T value2) {
@@ -94,7 +87,8 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
         case OBJECT:
           return deepEqualsObject(value1, value2) ? 0 : -1;
         default:
-          throw new IllegalStateException(String.format("Unknown node type encountered: %s", value1.getClass().getName()));
+          throw new IllegalStateException(
+              String.format("Unknown node type encountered: %s", value1.getClass().getName()));
       }
     } else {
       return -1;
@@ -102,9 +96,9 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
   }
 
   /**
-   * Compares two strings by code point. {@link String#compareTo} compares
-   * UTF-16 units, which orders characters outside the Basic Multilingual Plane
-   * (encoded as surrogates, 0xD800-0xDFFF) before characters 0xE000-0xFFFF.
+   * Compares two strings by code point. {@link String#compareTo} compares UTF-16 units, which
+   * orders characters outside the Basic Multilingual Plane (encoded as surrogates, 0xD800-0xDFFF)
+   * before characters 0xE000-0xFFFF.
    */
   private static int compareStrings(String s1, String s2) {
     int length = Math.min(s1.length(), s2.length());
@@ -128,9 +122,8 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
   }
 
   /**
-   * Compares two numbers without losing precision: integers are compared as
-   * longs, floating point numbers as doubles, and mixed or arbitrary precision
-   * numbers as {@link BigDecimal}s.
+   * Compares two numbers without losing precision: integers are compared as longs, floating point
+   * numbers as doubles, and mixed or arbitrary precision numbers as {@link BigDecimal}s.
    */
   private static int compareNumbers(Number n1, Number n2) {
     if (NumberHelper.isIntegral(n1) && NumberHelper.isIntegral(n2)) {
@@ -152,8 +145,8 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
   }
 
   /**
-   * Returns the exact value of the number, or null when it has none (NaN,
-   * infinities and unknown {@link Number} implementations).
+   * Returns the exact value of the number, or null when it has none (NaN, infinities and unknown
+   * {@link Number} implementations).
    */
   private static BigDecimal toBigDecimal(Number n) {
     if (n instanceof BigDecimal) {
@@ -204,8 +197,8 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
   }
 
   /**
-   * Throws {@link ArgumentTypeException} unless {@link RuntimeConfiguration#silentTypeErrors}
-   * is true, in which case it returns a null value (<em>not</em> Java <code>null</code>).
+   * Throws {@link ArgumentTypeException} unless {@link RuntimeConfiguration#silentTypeErrors} is
+   * true, in which case it returns a null value (<em>not</em> Java <code>null</code>).
    */
   @Override
   public T handleArgumentTypeError(Function function, String expectedType, String actualType) {
@@ -227,8 +220,8 @@ public abstract class BaseRuntime<T> implements Adapter<T> {
   }
 
   /**
-   * Required method from the {@link java.util.Comparator} interface, returns
-   * true when the argument is of the same class, or a subclass of, the receiver.
+   * Required method from the {@link java.util.Comparator} interface, returns true when the argument
+   * is of the same class, or a subclass of, the receiver.
    */
   @Override
   public boolean equals(Object o) {

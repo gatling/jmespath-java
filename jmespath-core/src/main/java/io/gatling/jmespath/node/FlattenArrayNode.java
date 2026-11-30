@@ -8,11 +8,10 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FlattenArrayNode<T> extends Node<T> {
   public FlattenArrayNode(Adapter<T> runtime) {

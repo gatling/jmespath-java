@@ -18,7 +18,8 @@ public class ArityException extends FunctionCallException {
     super(createMessage(function, numArguments, true), cause);
   }
 
-  public static String createMessage(Function function, int numArguments, boolean initialUppercase) {
+  public static String createMessage(
+      Function function, int numArguments, boolean initialUppercase) {
     int minArity = function.argumentConstraints().minArity();
     int maxArity = function.argumentConstraints().maxArity();
     StringBuilder buffer = new StringBuilder();

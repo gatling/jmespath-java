@@ -7,16 +7,17 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-import java.util.Map;
-import java.util.LinkedHashMap;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class MergeFunction extends BaseFunction {
   public MergeFunction() {
-    super(ArgumentConstraints.listOf(1, Integer.MAX_VALUE, ArgumentConstraints.typeOf(JmesPathType.OBJECT)));
+    super(
+        ArgumentConstraints.listOf(
+            1, Integer.MAX_VALUE, ArgumentConstraints.typeOf(JmesPathType.OBJECT)));
   }
 
   @Override

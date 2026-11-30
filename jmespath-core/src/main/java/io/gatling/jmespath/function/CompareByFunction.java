@@ -9,18 +9,16 @@ package io.gatling.jmespath.function;
 
 import io.gatling.jmespath.Adapter;
 
-/**
- * Helper base class for higher order comparison functions like max_by and min_by.
- */
+/** Helper base class for higher order comparison functions like max_by and min_by. */
 public abstract class CompareByFunction extends TransformByFunction {
   /**
-   * Subclasses override this method to decide whether the greatest or least
-   * element sorts first.
+   * Subclasses override this method to decide whether the greatest or least element sorts first.
    */
   protected abstract boolean sortsBefore(int compareResult);
 
   @Override
-  protected <T> TransformByFunction.Aggregator<T> createAggregator(Adapter<T> runtime, int elementCount, T element, T elementValue) {
+  protected <T> TransformByFunction.Aggregator<T> createAggregator(
+      Adapter<T> runtime, int elementCount, T element, T elementValue) {
     return new ComparingAggregator<T>(runtime, element, elementValue);
   }
 
@@ -42,7 +40,7 @@ public abstract class CompareByFunction extends TransformByFunction {
         current = new Pair<V>(candidate, candidateValue);
       }
     }
-  
+
     protected V result() {
       return current.element;
     }

@@ -7,14 +7,11 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.List;
-
 import io.gatling.jmespath.Expression;
 import io.gatling.jmespath.function.Function;
+import java.util.List;
 
-/**
- * A node factory is used by the expression compiler to create AST nodes.
- */
+/** A node factory is used by the expression compiler to create AST nodes. */
 public interface NodeFactory<T> {
   Node<T> createCurrent();
 

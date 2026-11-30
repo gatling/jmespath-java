@@ -7,12 +7,10 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Arrays;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.Collections;
+import java.util.List;
 
 public class ToArrayFunction extends BaseFunction {
   public ToArrayFunction() {

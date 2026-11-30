@@ -8,34 +8,25 @@
  */
 package io.gatling.jmespath.jcf;
 
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.Collection;
-import java.util.Collections;
+import static io.gatling.jmespath.JmesPathType.*;
 
 import io.gatling.jmespath.BaseRuntime;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.RuntimeConfiguration;
 import io.gatling.jmespath.util.StringEscapeHelper;
-
-import static io.gatling.jmespath.JmesPathType.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 public class JcfRuntime extends BaseRuntime<Object> {
 
-  private static final StringEscapeHelper jsonEscapeHelper = new StringEscapeHelper(
-    true,
-    'b', '\b',
-    't', '\t',
-    'n', '\n',
-    'f', '\f',
-    'r', '\r',
-    '\\', '\\',
-    '\"', '\"'
-  );
+  private static final StringEscapeHelper jsonEscapeHelper =
+      new StringEscapeHelper(
+          true, 'b', '\b', 't', '\t', 'n', '\n', 'f', '\f', 'r', '\r', '\\', '\\', '\"', '\"');
 
-  public JcfRuntime() {
-  }
+  public JcfRuntime() {}
 
   public JcfRuntime(RuntimeConfiguration configuration) {
     super(configuration);
@@ -110,7 +101,8 @@ public class JcfRuntime extends BaseRuntime<Object> {
     } else if (value instanceof String) {
       return STRING;
     } else {
-      throw new IllegalStateException(String.format("Unknown node type encountered: %s", value.getClass().getName()));
+      throw new IllegalStateException(
+          String.format("Unknown node type encountered: %s", value.getClass().getName()));
     }
   }
 
@@ -127,11 +119,12 @@ public class JcfRuntime extends BaseRuntime<Object> {
       case ARRAY:
         return !((Collection<Object>) value).isEmpty();
       case OBJECT:
-        return !((Map<Object,Object>) value).isEmpty();
+        return !((Map<Object, Object>) value).isEmpty();
       case STRING:
         return !((String) value).isEmpty();
       default:
-        throw new IllegalStateException(String.format("Unknown node type encountered: %s", value.getClass().getName()));
+        throw new IllegalStateException(
+            String.format("Unknown node type encountered: %s", value.getClass().getName()));
     }
   }
 
@@ -197,9 +190,9 @@ public class JcfRuntime extends BaseRuntime<Object> {
   /**
    * Helper method to render a value as JSON.
    *
-   * Assumes that <code>null</code>, <code>number</code> and <code>boolean</code>
-   * render themselves correctly with <code>toString</code>, and that
-   * <code>string</code> renders itself as an unquoted string.
+   * <p>Assumes that <code>null</code>, <code>number</code> and <code>boolean</code> render
+   * themselves correctly with <code>toString</code>, and that <code>string</code> renders itself as
+   * an unquoted string.
    */
   private String unparse(Object object) {
     switch (typeOf(object)) {
@@ -222,7 +215,7 @@ public class JcfRuntime extends BaseRuntime<Object> {
   private String unparseObject(Object object) {
     StringBuilder str = new StringBuilder("{");
     Collection<Object> propertyNames = getPropertyNames(object);
-    for (Object key: propertyNames) {
+    for (Object key : propertyNames) {
       Object value = getProperty(object, key);
       str.append('"').append(jsonEscapeHelper.escape(toString(key))).append("\":");
       str.append(unparse(value));
@@ -242,7 +235,6 @@ public class JcfRuntime extends BaseRuntime<Object> {
     }
     if (!elements.isEmpty()) {
       str.setLength(str.length() - 1);
-
     }
     return str.append(']').toString();
   }

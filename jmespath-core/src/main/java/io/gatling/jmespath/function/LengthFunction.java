@@ -8,10 +8,9 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.List;
 
 public class LengthFunction extends BaseFunction {
   public LengthFunction() {

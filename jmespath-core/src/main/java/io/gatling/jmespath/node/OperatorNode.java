@@ -7,11 +7,10 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.Arrays;
-import java.util.List;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
+import java.util.Arrays;
+import java.util.List;
 
 public abstract class OperatorNode<T> extends Node<T> {
   private final List<Expression<T>> operands;

@@ -8,27 +8,47 @@
  */
 package io.gatling.jmespath.function;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Arrays;
-
-import io.gatling.jmespath.Adapter;
-import io.gatling.jmespath.JmesPathType;
-import io.gatling.jmespath.jcf.JcfRuntime;
-
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.nullValue;
 
+import io.gatling.jmespath.Adapter;
+import io.gatling.jmespath.JmesPathType;
+import io.gatling.jmespath.jcf.JcfRuntime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
 public class FunctionRegistryTest {
-  private static final List<String> DEFAULT_FUNCTION_NAMES = Arrays.asList(
-    "abs", "avg", "contains", "ceil", "ends_with", "floor", "join", "keys",
-    "length", "map", "max", "max_by", "merge", "min", "min_by", "not_null",
-    "reverse", "sort", "sort_by", "starts_with", "sum", "to_array", "to_string",
-    "to_number", "type", "values"
-  );
+  private static final List<String> DEFAULT_FUNCTION_NAMES =
+      Arrays.asList(
+          "abs",
+          "avg",
+          "contains",
+          "ceil",
+          "ends_with",
+          "floor",
+          "join",
+          "keys",
+          "length",
+          "map",
+          "max",
+          "max_by",
+          "merge",
+          "min",
+          "min_by",
+          "not_null",
+          "reverse",
+          "sort",
+          "sort_by",
+          "starts_with",
+          "sum",
+          "to_array",
+          "to_string",
+          "to_number",
+          "type",
+          "values");
 
   private final Adapter<Object> runtime = new JcfRuntime();
 
@@ -61,9 +81,9 @@ public class FunctionRegistryTest {
 
   @Test
   public void aCustomRegistryDoesNotContainTheDefaultFunctions() {
-    FunctionRegistry customRegistry = new FunctionRegistry(
-      new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING))
-    );
+    FunctionRegistry customRegistry =
+        new FunctionRegistry(
+            new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)));
     for (String functionName : DEFAULT_FUNCTION_NAMES) {
       assertThat(customRegistry.getFunction(functionName), is(nullValue()));
     }
@@ -71,20 +91,20 @@ public class FunctionRegistryTest {
 
   @Test
   public void aCustomRegistryContainsTheProvidedFunctions() {
-    FunctionRegistry customRegistry = new FunctionRegistry(
-      new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)),
-      new TestFunction("bar", ArgumentConstraints.typeOf(JmesPathType.NUMBER))
-    );
+    FunctionRegistry customRegistry =
+        new FunctionRegistry(
+            new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)),
+            new TestFunction("bar", ArgumentConstraints.typeOf(JmesPathType.NUMBER)));
     assertThat(customRegistry.getFunction("foo").name(), is("foo"));
     assertThat(customRegistry.getFunction("bar").name(), is("bar"));
   }
 
   @Test
   public void theLastFunctionIsUsedWhenThereAreDuplicatedNames() {
-    FunctionRegistry customRegistry = new FunctionRegistry(
-      new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)),
-      new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.NUMBER))
-    );
+    FunctionRegistry customRegistry =
+        new FunctionRegistry(
+            new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)),
+            new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.NUMBER)));
     Function function = customRegistry.getFunction("foo");
     Object result = function.call(runtime, createValueArguments(3L));
     assertThat(result, is((Object) 3L));
@@ -93,10 +113,10 @@ public class FunctionRegistryTest {
   @Test
   public void extendIsUsedToCreateRegistriesWithExtraFunctions() {
     FunctionRegistry defaultRegistry = FunctionRegistry.defaultRegistry();
-    FunctionRegistry extendedRegistry = defaultRegistry.extend(
-      new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)),
-      new TestFunction("bar", ArgumentConstraints.typeOf(JmesPathType.NUMBER))
-    );
+    FunctionRegistry extendedRegistry =
+        defaultRegistry.extend(
+            new TestFunction("foo", ArgumentConstraints.typeOf(JmesPathType.STRING)),
+            new TestFunction("bar", ArgumentConstraints.typeOf(JmesPathType.NUMBER)));
     for (String functionName : DEFAULT_FUNCTION_NAMES) {
       assertThat(extendedRegistry.getFunction(functionName).name(), is(functionName));
     }
@@ -107,9 +127,9 @@ public class FunctionRegistryTest {
   @Test
   public void functionsCanBeOverriddenWithExtend() {
     FunctionRegistry defaultRegistry = FunctionRegistry.defaultRegistry();
-    FunctionRegistry extendedRegistry = defaultRegistry.extend(
-      new TestFunction("to_number", ArgumentConstraints.typeOf(JmesPathType.STRING))
-    );
+    FunctionRegistry extendedRegistry =
+        defaultRegistry.extend(
+            new TestFunction("to_number", ArgumentConstraints.typeOf(JmesPathType.STRING)));
     Function function = extendedRegistry.getFunction("to_number");
     Object result = function.call(runtime, createValueArguments("notanumber"));
     assertThat(result, is((Object) "notanumber"));

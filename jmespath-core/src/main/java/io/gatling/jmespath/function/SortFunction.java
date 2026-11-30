@@ -7,20 +7,17 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.ArrayList;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class SortFunction extends BaseFunction {
   public SortFunction() {
     super(
-      ArgumentConstraints.arrayOf(
-        ArgumentConstraints.typeOf(JmesPathType.NUMBER, JmesPathType.STRING)
-      )
-    );
+        ArgumentConstraints.arrayOf(
+            ArgumentConstraints.typeOf(JmesPathType.NUMBER, JmesPathType.STRING)));
   }
 
   @Override

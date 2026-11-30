@@ -7,23 +7,19 @@
  */
 package io.gatling.jmespath.function;
 
-import java.util.List;
-import java.util.Iterator;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
+import java.util.Iterator;
+import java.util.List;
 
-/**
- * Helper base class for comparison functions like max and min.
- */
+/** Helper base class for comparison functions like max and min. */
 public abstract class CompareFunction extends ArrayMathFunction {
   public CompareFunction() {
     super(ArgumentConstraints.typeOf(JmesPathType.NUMBER, JmesPathType.STRING));
   }
 
   /**
-   * Subclasses override this method to decide whether the greatest or least
-   * element sorts first.
+   * Subclasses override this method to decide whether the greatest or least element sorts first.
    */
   protected abstract boolean sortsBefore(int compareResult);
 

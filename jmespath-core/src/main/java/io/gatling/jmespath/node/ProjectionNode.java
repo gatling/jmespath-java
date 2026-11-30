@@ -7,12 +7,11 @@
  */
 package io.gatling.jmespath.node;
 
-import java.util.List;
-import java.util.ArrayList;
-
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.Expression;
 import io.gatling.jmespath.JmesPathType;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ProjectionNode<T> extends Node<T> {
   private final Expression<T> projection;
