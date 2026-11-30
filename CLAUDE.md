@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Java implementation of [JMESPath](http://jmespath.org/) (`io.gatling` groupId, `gatling-jmespath-*` artifacts, Java 8 target, Maven multi-module). `jmespath-core` holds the parser, runtime and built-in functions; `jmespath-jackson2` is the only adapter module (Jackson 2 `JsonNode`, Java package `io.gatling.jmespath.jackson`).
+Java implementation of [JMESPath](http://jmespath.org/) (`io.gatling` groupId, `gatling-jmespath-*` artifacts, Java 11 target, Maven multi-module). `jmespath-core` holds the parser, runtime and built-in functions; `jmespath-jackson2` is the only adapter module (Jackson 2 `JsonNode`, Java package `io.gatling.jmespath.jackson`).
 
 ## Build and test
 
 The JMESPath compliance suite is a git submodule at `jmespath-core/src/test/resources/jmespath.test`. The root POM runs `git submodule update --init --recursive` during `initialize`, and CI checks out submodules.
 
 ```sh
-mvn clean verify                           # full build, same as CI (CI uses JDK 25; bytecode targets Java 8 with maven.compiler.release)
+mvn clean verify                           # full build, same as CI (CI uses JDK 25; bytecode targets Java 11 with maven.compiler.release)
 mvn test -pl jmespath-core                 # core only
 mvn test -pl jmespath-jackson2 -am         # Jackson module (-am builds core, whose test-jar it depends on)
 mvn test -pl jmespath-core -Dtest=ParserTest
