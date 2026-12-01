@@ -24,6 +24,7 @@ import io.gatling.jmespath.parser.ParseException;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.Collection;
@@ -88,22 +89,63 @@ public abstract class JmesPathRuntimeTest<T> {
     };
   }
 
+  /**
+   * Matches a number with exactly the expected value, that is an integer when the expected value is
+   * an {@link Integer}, a {@link Long} or a {@link BigInteger}, and a floating point number
+   * otherwise.
+   */
   protected Matcher<T> jsonNumber(final Number e) {
     return new BaseMatcher<T>() {
       @Override
       @SuppressWarnings("unchecked")
       public boolean matches(final Object n) {
         T actual = (T) n;
-        T expected = runtime().createNumber(e.doubleValue());
-        return runtime().typeOf(actual) == JmesPathType.NUMBER
-            && runtime().compare(actual, expected) == 0;
+        if (runtime().typeOf(actual) != JmesPathType.NUMBER
+            || isInteger(runtime().toNumber(actual)) != isInteger(e)) {
+          return false;
+        }
+        T expected;
+        if (e instanceof BigInteger) {
+          expected = runtime().createNumber((BigInteger) e);
+        } else if (isInteger(e)) {
+          expected = runtime().createNumber(e.longValue());
+        } else {
+          expected = runtime().createNumber(e.doubleValue());
+        }
+        return runtime().compare(actual, expected) == 0;
       }
 
       @Override
       public void describeTo(Description description) {
-        description.appendText("JSON number with value ").appendValue(e);
+        description
+            .appendText(isInteger(e) ? "JSON integer " : "JSON floating point number ")
+            .appendValue(e);
+      }
+
+      @Override
+      public void describeMismatch(Object item, Description description) {
+        @SuppressWarnings("unchecked")
+        T actual = (T) item;
+        if (runtime().typeOf(actual) == JmesPathType.NUMBER) {
+          Number number = runtime().toNumber(actual);
+          description
+              .appendText("was ")
+              .appendText(number.getClass().getSimpleName())
+              .appendText(" ")
+              .appendValue(number);
+        } else {
+          super.describeMismatch(item, description);
+        }
       }
     };
+  }
+
+  private static boolean isInteger(Number n) {
+    return n instanceof Long
+        || n instanceof Integer
+        || n instanceof Short
+        || n instanceof Byte
+        || n instanceof BigInteger;
   }
 
   protected Matcher<T> jsonNull() {
@@ -2869,6 +2911,29 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(search("a == b", input), is(jsonBoolean(false)));
     assertThat(search("a > b", input), is(jsonBoolean(true)));
     assertThat(search("max(@.*)", input), is(search("a", input)));
+  }
+
+  @Test
+  public void compareIntegersTooLargeForALongWithoutLosingPrecision() {
+    T input =
+        parse(
+            "{\"a\":12345678901234567891,\"b\":12345678901234567890,\"c\":1.2345678901234567e19}");
+    assertThat(search("a == b", input), is(jsonBoolean(false)));
+    assertThat(search("a > b", input), is(jsonBoolean(true)));
+    assertThat(search("b > c", input), is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void jsonNumberMatchesTheExactValueAndKindOfNumber() {
+    assertThat(parse("1"), is(jsonNumber(1)));
+    assertThat(parse("1.5"), is(jsonNumber(1.5)));
+    assertThat(parse("1"), is(not(jsonNumber(1.0))));
+    assertThat(parse("1.0"), is(not(jsonNumber(1))));
+    assertThat(parse("9007199254740993"), is(not(jsonNumber(9007199254740992L))));
+    assertThat(
+        parse("12345678901234567891"), is(jsonNumber(new BigInteger("12345678901234567891"))));
+    assertThat(
+        parse("12345678901234567891"), is(not(jsonNumber(new BigInteger("12345678901234567890")))));
   }
 
   @Test

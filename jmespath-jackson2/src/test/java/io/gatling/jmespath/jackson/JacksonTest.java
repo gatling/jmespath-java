@@ -37,16 +37,6 @@ public class JacksonTest extends JmesPathRuntimeTest<JsonNode> {
   }
 
   @Test
-  public void compareIntegersTooLargeForALongWithoutLosingPrecision() {
-    JsonNode input =
-        parse(
-            "{\"a\":12345678901234567891,\"b\":12345678901234567890,\"c\":1.2345678901234567e19}");
-    assertThat(search("a == b", input), is(jsonBoolean(false)));
-    assertThat(search("a > b", input), is(jsonBoolean(true)));
-    assertThat(search("b > c", input), is(jsonBoolean(true)));
-  }
-
-  @Test
   public void mutatingTheResultOfALiteralDoesNotChangeTheExpression() {
     Expression<JsonNode> expression = runtime().compile("`{\"a\":[1]}`");
     ObjectNode first = (ObjectNode) expression.search(parse("{}"));
