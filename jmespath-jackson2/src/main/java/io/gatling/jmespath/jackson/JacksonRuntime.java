@@ -141,6 +141,8 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
     str = resolve(str);
     if (str.isTextual() || str.isBinary()) {
       return str.asText();
+    } else if (str.isPojo()) {
+      return "{}";
     } else {
       return str.toString();
     }
@@ -157,6 +159,7 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
     switch (value.getNodeType()) {
       case ARRAY:
       case OBJECT:
+      case POJO:
         return !value.isEmpty();
       case BINARY:
       case STRING:
@@ -180,6 +183,7 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
       case ARRAY:
         return JmesPathType.ARRAY;
       case OBJECT:
+      case POJO:
         return JmesPathType.OBJECT;
       case BINARY:
       case STRING:
@@ -269,10 +273,18 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
    * Converts a {@link POJONode} to the JSON tree of the object it wraps, so that its type,
    * properties and elements are those it would have once serialized. Other nodes are returned as
    * is.
+   *
+   * <p>The object is serialized again on each read, as caching its tree would need shared mutable
+   * state. When the {@link ObjectMapper} can't serialize it, or serializes it as an embedded
+   * object, the {@link POJONode} is returned as is and reads as an empty object.
    */
   private JsonNode resolve(JsonNode value) {
     if (value.isPojo()) {
-      return nodeOrNullNode(jsonParser.valueToTree(((POJONode) value).getPojo()));
+      try {
+        return nodeOrNullNode(jsonParser.valueToTree(((POJONode) value).getPojo()));
+      } catch (IllegalArgumentException e) {
+        return value;
+      }
     } else {
       return value;
     }
