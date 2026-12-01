@@ -418,6 +418,14 @@ public abstract class JmesPathRuntimeTest<T> {
   }
 
   @Test
+  public void negativeStepSliceWithOutOfBoundsNegativeStart() {
+    T input = parse("[0, 1, 2]");
+    assertThat(search("@[-10::-1]", input), is(parse("[]")));
+    assertThat(search("@[-99999999999::-1]", input), is(parse("[]")));
+    assertThat(search("@[-3::-1]", input), is(parse("[0]")));
+  }
+
+  @Test
   public void sliceStartsProjection() {
     T result = search("[:2].a", parse("[{\"a\":1},{\"a\":2},{\"a\":3}]"));
     assertThat(result, is(parse("[1, 2]")));

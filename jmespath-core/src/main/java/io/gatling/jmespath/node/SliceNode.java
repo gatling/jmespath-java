@@ -43,7 +43,7 @@ public class SliceNode<T> extends Node<T> {
     List<T> elements = runtime.toList(input);
     int begin =
         (start < 0)
-            ? Math.max(elements.size() + start, 0)
+            ? Math.max(elements.size() + start, limit)
             : Math.min(start, elements.size() + limit);
     int end =
         (stop < 0) ? Math.max(elements.size() + stop, limit) : Math.min(stop, elements.size());
