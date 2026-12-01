@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2016, Burt Intelligence AB and contributors
+ * Copyright (c) 2026, GatlingCorp (https://gatling.io)
  * All rights reserved.
  *
  * Use of this source code is governed by the BSD 3-Clause license
@@ -14,6 +15,7 @@ import io.gatling.jmespath.parser.ParseErrorAccumulator;
 import io.gatling.jmespath.parser.ParseException;
 import io.gatling.jmespath.util.AntlrHelper;
 import io.gatling.jmespath.util.StringEscapeHelper;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -83,7 +85,13 @@ public class JsonParser extends JmesPathBaseVisitor<Object> {
     if (ctx.REAL_OR_EXPONENT_NUMBER() != null) {
       return runtime.createNumber(Double.parseDouble(ctx.getText()));
     } else {
-      return runtime.createNumber(Long.parseLong(ctx.getText()));
+      String text = ctx.getText();
+      try {
+        return runtime.createNumber(Long.parseLong(text));
+      } catch (NumberFormatException nfe) {
+        // too large for a long
+        return runtime.createNumber(new BigInteger(text));
+      }
     }
   }
 

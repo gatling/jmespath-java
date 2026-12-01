@@ -11,6 +11,7 @@ package io.gatling.jmespath.function;
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.util.NumberHelper;
+import java.math.BigInteger;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -19,6 +20,9 @@ public class ToNumberFunction extends BaseFunction {
   /** The JSON number grammar, as required by the JMESPath specification. */
   private static final Pattern JSON_NUMBER =
       Pattern.compile("-?(?:0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
+
+  /** The longest integer string parsed exactly, longer ones are parsed as doubles. */
+  private static final int MAX_EXACT_INTEGER_LENGTH = 1000;
 
   public ToNumberFunction() {
     super(ArgumentConstraints.anyValue());
@@ -47,7 +51,12 @@ public class ToNumberFunction extends BaseFunction {
       try {
         return runtime.createNumber(Long.parseLong(str));
       } catch (NumberFormatException nfe) {
-        // too large for a long, fall back to a double
+        // too large for a long: parsing a BigInteger is quadratic in the number of digits, so
+        // only do it up to Jackson's default maximum number length; longer integers overflow a
+        // double and give null below
+        if (str.length() <= MAX_EXACT_INTEGER_LENGTH) {
+          return runtime.createNumber(new BigInteger(str));
+        }
       }
     }
     double d = Double.parseDouble(str);

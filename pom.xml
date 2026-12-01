@@ -204,7 +204,6 @@
                 <include>src/main/java/io/gatling/jmespath/function/TransformByFunction.java</include>
                 <include>src/main/java/io/gatling/jmespath/function/TypeFunction.java</include>
                 <include>src/main/java/io/gatling/jmespath/function/ValuesFunction.java</include>
-                <include>src/main/java/io/gatling/jmespath/jcf/JsonParser.java</include>
                 <include>src/main/java/io/gatling/jmespath/node/AndNode.java</include>
                 <include>src/main/java/io/gatling/jmespath/node/ComparisonNode.java</include>
                 <include>src/main/java/io/gatling/jmespath/node/CreateArrayNode.java</include>
@@ -280,7 +279,6 @@
                 <exclude>src/main/java/io/gatling/jmespath/function/TransformByFunction.java</exclude>
                 <exclude>src/main/java/io/gatling/jmespath/function/TypeFunction.java</exclude>
                 <exclude>src/main/java/io/gatling/jmespath/function/ValuesFunction.java</exclude>
-                <exclude>src/main/java/io/gatling/jmespath/jcf/JsonParser.java</exclude>
                 <exclude>src/main/java/io/gatling/jmespath/node/AndNode.java</exclude>
                 <exclude>src/main/java/io/gatling/jmespath/node/ComparisonNode.java</exclude>
                 <exclude>src/main/java/io/gatling/jmespath/node/CreateArrayNode.java</exclude>

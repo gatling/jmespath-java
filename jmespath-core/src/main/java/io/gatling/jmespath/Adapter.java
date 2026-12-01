@@ -11,6 +11,7 @@ package io.gatling.jmespath;
 import io.gatling.jmespath.function.Function;
 import io.gatling.jmespath.function.FunctionRegistry;
 import io.gatling.jmespath.node.NodeFactory;
+import java.math.BigInteger;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -130,6 +131,17 @@ public interface Adapter<T> extends JmesPath<T>, Comparator<T> {
 
   /** Returns a number value containing the specified integer. */
   T createNumber(long n);
+
+  /**
+   * Returns a number value containing the specified integer, which may not fit in a long.
+   *
+   * <p>The default implementation creates a long when the integer fits in one, and otherwise a
+   * floating point number, which loses precision: runtimes that can represent integers of any size
+   * should override it.
+   */
+  default T createNumber(BigInteger n) {
+    return n.bitLength() < 64 ? createNumber(n.longValue()) : createNumber(n.doubleValue());
+  }
 
   /**
    * Throws an exception or returns a fallback value when a type check fails during a function call

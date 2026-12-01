@@ -10,12 +10,15 @@ package io.gatling.jmespath.function;
 
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.util.NumberHelper;
+import java.math.BigInteger;
 
 public class CeilFunction extends MathFunction {
   @Override
   protected <T> T performMathOperation(Adapter<T> runtime, Number n) {
     if (NumberHelper.isIntegral(n)) {
       return runtime.createNumber(n.longValue());
+    } else if (n instanceof BigInteger) {
+      return runtime.createNumber((BigInteger) n);
     } else {
       return createIntegralNumber(runtime, performMathOperation(n.doubleValue()));
     }

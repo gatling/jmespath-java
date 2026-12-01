@@ -14,6 +14,7 @@ import io.gatling.jmespath.BaseRuntime;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.RuntimeConfiguration;
 import io.gatling.jmespath.util.StringEscapeHelper;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -185,6 +186,11 @@ public class JcfRuntime extends BaseRuntime<Object> {
   @Override
   public Object createNumber(long n) {
     return n;
+  }
+
+  @Override
+  public Object createNumber(BigInteger n) {
+    return n.bitLength() < 64 ? (Object) n.longValue() : n;
   }
 
   /**

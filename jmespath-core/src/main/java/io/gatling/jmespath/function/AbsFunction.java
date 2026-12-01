@@ -10,12 +10,18 @@ package io.gatling.jmespath.function;
 
 import io.gatling.jmespath.Adapter;
 import io.gatling.jmespath.util.NumberHelper;
+import java.math.BigInteger;
 
 public class AbsFunction extends MathFunction {
   @Override
   protected <T> T performMathOperation(Adapter<T> runtime, Number n) {
-    if (NumberHelper.isIntegral(n) && n.longValue() != Long.MIN_VALUE) {
-      return runtime.createNumber(Math.abs(n.longValue()));
+    if (NumberHelper.isIntegral(n)) {
+      long l = n.longValue();
+      return l != Long.MIN_VALUE
+          ? runtime.createNumber(Math.abs(l))
+          : runtime.createNumber(BigInteger.valueOf(l).negate());
+    } else if (n instanceof BigInteger) {
+      return runtime.createNumber(((BigInteger) n).abs());
     } else {
       return super.performMathOperation(runtime, n);
     }

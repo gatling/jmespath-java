@@ -18,6 +18,7 @@ import io.gatling.jmespath.BaseRuntime;
 import io.gatling.jmespath.JmesPathType;
 import io.gatling.jmespath.RuntimeConfiguration;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -255,6 +256,13 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
   @Override
   public JsonNode createNumber(long n) {
     return JsonNodeFactory.instance.numberNode(n);
+  }
+
+  @Override
+  public JsonNode createNumber(BigInteger n) {
+    return n.bitLength() < 64
+        ? JsonNodeFactory.instance.numberNode(n.longValue())
+        : JsonNodeFactory.instance.numberNode(n);
   }
 
   /**

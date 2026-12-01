@@ -2886,9 +2886,21 @@ public abstract class JmesPathRuntimeTest<T> {
   }
 
   @Test
-  public void toNumberParsesIntegersTooLargeForALong() {
-    T result = search("to_number('12345678901234567890')", parse("{}"));
-    assertThat(result, is(jsonNumber(1.2345678901234567e19)));
+  public void toNumberParsesIntegersTooLargeForALongExactly() {
+    T input = parse("{}");
+    assertThat(
+        search("to_string(to_number('12345678901234567891'))", input),
+        is(jsonString("12345678901234567891")));
+    assertThat(
+        search("to_number('12345678901234567891') == `12345678901234567891`", input),
+        is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void toNumberReturnsNullForIntegersLongerThanAThousandDigits() {
+    String digits = "1" + "0".repeat(1000);
+    T result = search(String.format("to_number('%s')", digits), parse("{}"));
+    assertThat(result, is(jsonNull()));
   }
 
   @Test
@@ -2947,8 +2959,15 @@ public abstract class JmesPathRuntimeTest<T> {
     assertThat(search("to_string(abs(`-3`))", parse("{}")), is(jsonString("3")));
     assertThat(search("abs(`-1.5`)", parse("{}")), is(jsonNumber(1.5)));
     assertThat(
-        search("abs(`-9223372036854775808`)", parse("{}")),
-        is(jsonNumber(9.223372036854775808E18)));
+        search("to_string(abs(`-9223372036854775808`))", parse("{}")),
+        is(jsonString("9223372036854775808")));
+  }
+
+  @Test
+  public void absKeepsIntegersTooLargeForALongExact() {
+    assertThat(
+        search("to_string(abs(@))", parse("-12345678901234567891")),
+        is(jsonString("12345678901234567891")));
   }
 
   @Test
@@ -2963,6 +2982,13 @@ public abstract class JmesPathRuntimeTest<T> {
     T input = parse("9007199254740993");
     assertThat(search("ceil(@) == @", input), is(jsonBoolean(true)));
     assertThat(search("floor(@) == @", input), is(jsonBoolean(true)));
+  }
+
+  @Test
+  public void ceilAndFloorKeepIntegersTooLargeForALongExact() {
+    T input = parse("12345678901234567891");
+    assertThat(search("to_string(ceil(@))", input), is(jsonString("12345678901234567891")));
+    assertThat(search("to_string(floor(@))", input), is(jsonString("12345678901234567891")));
   }
 
   @Test
@@ -2982,9 +3008,22 @@ public abstract class JmesPathRuntimeTest<T> {
   }
 
   @Test
-  public void sumFallsBackToFloatsWhenTheSumOverflowsALong() {
+  public void sumKeepsIntegersExactWhenTheSumOverflowsALong() {
     assertThat(
-        search("sum(@)", parse("[9223372036854775807, 1]")),
+        search("to_string(sum(@))", parse("[9223372036854775807, 1]")),
+        is(jsonString("9223372036854775808")));
+    assertThat(
+        search("to_string(sum(@))", parse("[9223372036854775807, 1, -1]")),
+        is(jsonString("9223372036854775807")));
+    assertThat(
+        search("to_string(sum(@))", parse("[1, 12345678901234567891, -12345678901234567890]")),
+        is(jsonString("2")));
+  }
+
+  @Test
+  public void sumFallsBackToFloatsAfterOverflowingALongWhenAValueIsAFloat() {
+    assertThat(
+        search("sum(@)", parse("[9223372036854775807, 1, 0.5]")),
         is(jsonNumber(9.223372036854775808E18)));
   }
 
