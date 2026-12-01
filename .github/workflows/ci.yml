@@ -31,4 +31,4 @@ jobs:
       run: java -version
 
     - name: Build
-      run: mvn --no-transfer-progress -B clean verify
+      run: mvn --no-transfer-progress -B clean verify -Dspotless.apply.skip

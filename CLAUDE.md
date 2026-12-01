@@ -11,7 +11,7 @@ Java implementation of [JMESPath](http://jmespath.org/) (`io.gatling` groupId, `
 The JMESPath compliance suite is a git submodule at `jmespath-core/src/test/resources/jmespath.test`. The root POM runs `git submodule update --init --recursive` during `initialize`, and CI checks out submodules.
 
 ```sh
-mvn clean verify                           # full build, same as CI (CI uses JDK 25; bytecode targets Java 11 with maven.compiler.release)
+mvn clean verify                           # full build, as CI but CI skips spotless:apply (CI uses JDK 25; bytecode targets Java 11 with maven.compiler.release)
 mvn test -pl jmespath-core                 # core only
 mvn test -pl jmespath-jackson2 -am         # Jackson module (-am builds core, whose test-jar it depends on)
 mvn test -pl jmespath-core -Dtest=ParserTest
@@ -19,7 +19,7 @@ mvn test -pl jmespath-core -Dtest='JcfTest#methodName'
 mvn verify -PRelease -Dgpg.skip -Dgit.tag=v1.2.3   # dry run of a release build (sources, javadoc), without signing
 ```
 
-Tests are JUnit 6 (Jupiter) + Hamcrest 3, compiled for Java 17 (`maven.compiler.testRelease`, required by JUnit 6) while the library targets Java 11. Spotless (`mvn spotless:apply`) runs `apply` automatically in `process-resources` and `check` in `verify`: any build reformats sources with google-java-format and fixes license headers. The compiler runs with `-Xlint:deprecation -Xlint:unchecked`.
+Tests are JUnit 6 (Jupiter) + Hamcrest 3, compiled for Java 17 (`maven.compiler.testRelease`, required by JUnit 6) while the library targets Java 11. Spotless (`mvn spotless:apply`) runs `apply` automatically in `process-resources`, then `check` in the same phase (not in `verify`: after shading, the core module's POM is `target/dependency-reduced-pom.xml` and Spotless would find no sources under `target/`): any local build reformats sources with google-java-format and fixes license headers. CI passes `-Dspotless.apply.skip` so that `check` fails on pull requests with unformatted code instead of fixing it silently. The compiler runs with `-Xlint:deprecation -Xlint:unchecked`.
 
 ## Versioning, release and CI
 

@@ -320,9 +320,14 @@
               <goal>apply</goal>
             </goals>
           </execution>
+          <!--
+            Right after apply rather than in verify: once maven-shade-plugin has replaced the core
+            module's POM with target/dependency-reduced-pom.xml in package, Spotless resolves its
+            includes against target/, finds no source files and passes.
+          -->
           <execution>
             <id>spotless-verify</id>
-            <phase>verify</phase>
+            <phase>process-resources</phase>
             <goals>
               <goal>check</goal>
             </goals>
