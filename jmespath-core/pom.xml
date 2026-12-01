@@ -68,6 +68,15 @@
               <shadedPattern>io.gatling.jmespath.antlr</shadedPattern>
             </relocation>
           </relocations>
+          <filters>
+            <filter>
+              <!-- the Maven metadata of the shaded ANTLR runtime would make jar scanners report an unrelocated antlr4-runtime -->
+              <artifact>org.antlr:antlr4-runtime</artifact>
+              <excludes>
+                <exclude>META-INF/maven/**</exclude>
+              </excludes>
+            </filter>
+          </filters>
         </configuration>
         <executions>
           <execution>
