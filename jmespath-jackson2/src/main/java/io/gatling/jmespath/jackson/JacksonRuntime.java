@@ -103,9 +103,7 @@ public class JacksonRuntime extends BaseRuntime<JsonNode> {
     if (object1.size() != object2.size()) {
       return false;
     }
-    Iterator<Map.Entry<String, JsonNode>> fields = object1.fields();
-    while (fields.hasNext()) {
-      Map.Entry<String, JsonNode> field = fields.next();
+    for (Map.Entry<String, JsonNode> field : object1.properties()) {
       JsonNode otherValue = object2.get(field.getKey());
       if (otherValue == null || compare(field.getValue(), otherValue) != 0) {
         return false;
